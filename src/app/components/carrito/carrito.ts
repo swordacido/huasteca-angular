@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 import { CartService, CartItem } from '../../services/cart.service';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth.service';
@@ -21,6 +22,7 @@ export class Carrito implements OnInit {
   loading = signal(false);
   message = signal('');
   showMessage = signal(false);
+  checkoutSuccess = signal(false);
 
   ngOnInit() {}
 
@@ -54,6 +56,7 @@ export class Carrito implements OnInit {
     this.loading.set(true);
     this.message.set('');
     this.showMessage.set(false);
+    this.checkoutSuccess.set(false);
 
     const items = this.cart.items();
 
@@ -66,12 +69,13 @@ export class Carrito implements OnInit {
 
     try {
       for (const item of items) {
-        await this.api.createVenta(item.product.id, item.cantidad).toPromise();
+        await firstValueFrom(this.api.createVenta(item.product.id, item.cantidad));
       }
 
       this.cart.clearCart();
       this.message.set('¡Compra exitosa! Gracias por tu pedido');
       this.showMessage.set(true);
+      this.checkoutSuccess.set(true);
     } catch (error: any) {
       this.message.set(error?.error?.error || 'Error al procesar la compra');
       this.showMessage.set(true);
@@ -82,7 +86,8 @@ export class Carrito implements OnInit {
 
   closeMessage() {
     this.showMessage.set(false);
-    if (this.message().includes('éxito')) {
+    if (this.checkoutSuccess()) {
+      this.checkoutSuccess.set(false);
       this.state.navigateTo('inicio');
     }
   }

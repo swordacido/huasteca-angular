@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
 import { AuthService, User } from '../../services/auth.service';
-import { Product, ProductDTO, Venta } from '../../models/types';
+import { categoryOf, galleryImages, PRODUCT_CATEGORIES, Product, ProductDTO, Venta } from '../../models/types';
 
 @Component({
   selector: 'app-admin',
@@ -22,22 +22,34 @@ export class Admin implements OnInit {
   loading = signal(true);
   activeTab = signal<'products' | 'ventas' | 'usuarios'>('products');
 
-  // Modal states
   showModal = signal(false);
   isEditing = signal(false);
   selectedProduct = signal<Product | null>(null);
+  selectedFiles = signal<File[]>([]);
+  previews = signal<string[]>([]);
+  uploading = signal(false);
+  uploadError = signal('');
 
-  // Form data
-  productForm: ProductDTO = {
-    nombre: '',
-    descripcion: '',
-    precio: 0,
-    stock: 0,
-    imagen_url: ''
-  };
+  categorias = PRODUCT_CATEGORIES;
+  categoryOf = categoryOf;
+  galleryImages = galleryImages;
+
+  productForm: ProductDTO = this.emptyForm();
 
   ngOnInit() {
     this.loadData();
+  }
+
+  private emptyForm(): ProductDTO {
+    return {
+      nombre: '',
+      descripcion: '',
+      precio: 0,
+      stock: 0,
+      categoria: 'Artesanías',
+      imagen_url: '',
+      imagenes: []
+    };
   }
 
   loadData() {
@@ -52,11 +64,11 @@ export class Admin implements OnInit {
 
     if (this.auth.currentUser()?.role === 'ADMIN') {
       this.api.getVentas().subscribe({
-        next: (res) => this.ventas.set(res.ventas),
+        next: (res) => this.ventas.set(res.ventas || []),
         error: () => {}
       });
       this.api.getUsers().subscribe({
-        next: (res) => this.usuarios.set(res.users),
+        next: (res) => this.usuarios.set(res.users || []),
         error: () => {}
       });
     }
@@ -77,8 +89,11 @@ export class Admin implements OnInit {
       descripcion: product.descripcion,
       precio: product.precio,
       stock: product.stock,
-      imagen_url: product.imagen_url
+      categoria: product.categoria || categoryOf(product),
+      imagen_url: product.imagen_url,
+      imagenes: galleryImages(product)
     };
+    this.clearFiles();
     this.showModal.set(true);
   }
 
@@ -88,16 +103,69 @@ export class Admin implements OnInit {
   }
 
   resetForm() {
-    this.productForm = {
-      nombre: '',
-      descripcion: '',
-      precio: 0,
-      stock: 0,
-      imagen_url: ''
-    };
+    this.productForm = this.emptyForm();
+    this.clearFiles();
+  }
+
+  private clearFiles() {
+    this.previews().forEach(url => URL.revokeObjectURL(url));
+    this.selectedFiles.set([]);
+    this.previews.set([]);
+    this.uploadError.set('');
+  }
+
+  onFilesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files || []).filter(file => file.type.startsWith('image/'));
+    this.clearFiles();
+    this.selectedFiles.set(files);
+    this.previews.set(files.map(file => URL.createObjectURL(file)));
+    input.value = '';
+  }
+
+  removeImage(index: number) {
+    const fileIndex = index - (this.productForm.imagenes?.length || 0);
+    if (fileIndex >= 0) {
+      URL.revokeObjectURL(this.previews()[fileIndex]);
+      this.selectedFiles.set(this.selectedFiles().filter((_, i) => i !== fileIndex));
+      this.previews.set(this.previews().filter((_, i) => i !== fileIndex));
+      return;
+    }
+    const imagenes = this.productForm.imagenes || [];
+    const eliminada = imagenes[index];
+    this.productForm.imagenes = imagenes.filter((_, i) => i !== index);
+    if (this.productForm.imagen_url === eliminada) {
+      this.productForm.imagen_url = this.productForm.imagenes?.[0] || '';
+    }
   }
 
   saveProduct() {
+    const files = this.selectedFiles();
+    if (files.length === 0) {
+      this.saveProductToAPI();
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.api.uploadImages(files).subscribe({
+      next: (res) => {
+        this.uploading.set(false);
+        const anteriores = this.productForm.imagenes || [];
+        this.productForm.imagenes = [...anteriores, ...res.urls];
+        this.productForm.imagen_url = this.productForm.imagen_url || res.urls[0];
+        this.clearFiles();
+        this.saveProductToAPI();
+      },
+      error: (err) => {
+        this.uploading.set(false);
+        this.uploadError.set('No se pudieron subir las imágenes');
+        console.error('Error uploading images:', err);
+      }
+    });
+  }
+
+  private saveProductToAPI() {
     if (this.isEditing()) {
       const product = this.selectedProduct();
       if (product) {

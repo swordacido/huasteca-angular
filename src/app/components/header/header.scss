@@ -1,10 +1,14 @@
 header {
-  background: linear-gradient(135deg, #D4A373 0%, #D4A373 100%);
-  padding: 12px 0;
+  background: linear-gradient(135deg, #d4a373 0%, #d4a373 100%);
+  padding: 6px 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
   z-index: 1000;
+}
+
+:host-context([data-theme='dark']) header {
+  background: #2b241d;
 }
 
 .header-content {
@@ -12,19 +16,25 @@ header {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 25px;
-  padding: 0 20px;
+  gap: 24px;
+  padding: 0 10px;
 }
 
 .logo {
   font-weight: 800;
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   color: rgb(63, 43, 19);
   cursor: pointer;
   white-space: nowrap;
-  
+
   &:hover {
-    color: #FF9900;
+    color: #ff9900;
+  }
+
+  img {
+    display: block;
+    height: 120px;
+    width: auto;
   }
 }
 
@@ -34,21 +44,28 @@ header {
   background: white;
   border-radius: 4px;
   overflow: hidden;
-  max-width: 600px;
+  max-width: 540px;
+  margin-left: 4px;
+}
+
+:host-context([data-theme='dark']) .search-container {
+  background: #3a3026;
 }
 
 .search-bar {
   flex: 1;
-  padding: 10px 15px;
+  padding: 7px 14px;
   border: none;
   outline: none;
   font-size: 0.95rem;
+  background: transparent;
+  color: inherit;
 }
 
 .search-btn {
-  background: #FF9900;
+  background: #ff9900;
   border: none;
-  padding: 0 18px;
+  padding: 0 15px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -62,7 +79,7 @@ header {
 .user-menu {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   color: white;
 
   > span {
@@ -70,8 +87,30 @@ header {
     font-size: 0.95rem;
 
     &:hover {
-      color: #FF9900;
+      color: #ff9900;
     }
+  }
+}
+
+.theme-toggle {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 4px;
+
+  img {
+    width: 20px;
+    filter: brightness(0) invert(1);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.3);
   }
 }
 
@@ -89,7 +128,7 @@ header {
     position: absolute;
     top: -8px;
     right: -8px;
-    background: #FF9900;
+    background: #ff9900;
     color: rgb(59, 44, 17);
     font-size: 0.75rem;
     font-weight: 700;

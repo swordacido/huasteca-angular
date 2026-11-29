@@ -29,11 +29,20 @@ export class Sidebar {
     return this.auth.currentUser()?.role === 'CLIENTE';
   }
 
+  get canSell(): boolean {
+    return this.isAdmin || this.isSeller;
+  }
+
   navigate(section: string) {
     this.state.navigateTo(section);
   }
 
   close() {
     this.state.closeSidebar();
+  }
+
+  logout() {
+    this.auth.logout();
+    this.state.navigateTo('login');
   }
 }

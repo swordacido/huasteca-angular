@@ -72,7 +72,7 @@
   @if (showMessage()) {
     <div class="message-overlay" (click)="closeMessage()">
       <div class="message-box" (click)="$event.stopPropagation()">
-        <div class="message-icon">{{ message().includes('éxito') ? '✓' : '⚠' }}</div>
+        <div class="message-icon">{{ checkoutSuccess() ? '✓' : '⚠' }}</div>
         <p>{{ message() }}</p>
         <button (click)="closeMessage()">Aceptar</button>
       </div>

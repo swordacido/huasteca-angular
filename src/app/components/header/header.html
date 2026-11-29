@@ -1,18 +1,32 @@
 <header>
   <div class="header-content">
-    <div class="logo" (click)="navigate('inicio')"><img src="public/img/logo_side.png"></div>
+    <div class="logo" (click)="navigate('inicio')">
+      <img src="/img/LogoSlider.png" alt="Huasteca" />
+    </div>
 
     <div class="search-container">
-      <input type="text" class="search-bar" placeholder="Buscar artesanías, café y más..." [(ngModel)]="searchQuery">
+      <input
+        type="text"
+        class="search-bar"
+        placeholder="Buscar artesanías, café y más..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+      />
       <button class="search-btn" (click)="onSearch()">
-        <img src="https://cdn-icons-png.flaticon.com/512/149/149852.png" alt="Buscar">
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149852.png" alt="Buscar" />
       </button>
     </div>
 
     <div class="user-menu">
       <span (click)="navigate('perfil')">Perfil</span>
+      <button class="theme-toggle" (click)="toggleTheme()"
+        [title]="theme() === 'dark' ? 'Modo claro' : 'Modo obscuro'"
+        [attr.aria-label]="theme() === 'dark' ? 'Activar modo claro' : 'Activar modo obscuro'">
+        <img [src]="icon(theme() === 'dark' ? 'sun' : 'moon')"
+          [alt]="theme() === 'dark' ? 'Modo claro' : 'Modo obscuro'" />
+      </button>
       <div class="carrito-wrapper" (click)="navigate('carrito')">
-        <img src="https://cdn-icons-png.flaticon.com/512/107/107831.png" alt="Carrito">
+        <img src="https://cdn-icons-png.flaticon.com/512/107/107831.png" alt="Carrito" />
         @if (cart.totalItems() > 0) {
           <span class="cart-badge">{{ cart.totalItems() }}</span>
         }

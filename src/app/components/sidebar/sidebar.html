@@ -14,6 +14,10 @@
   <a (click)="navigate('inicio')">Inicio</a>
   <a (click)="navigate('perfil')">Mi Perfil</a>
 
+  @if (canSell) {
+    <a (click)="navigate('venta')">🏪 Vender Productos</a>
+  }
+
   @if (isAdmin) {
     <div class="section-title">Panel Administrador</div>
     <a (click)="navigate('admin')">📦 Admin Productos</a>
@@ -22,15 +26,11 @@
 
   @if (isSeller) {
     <div class="section-title">Panel Vendedor</div>
-    <a (click)="navigate('seller')">📦 Mis Productos</a>
-    <a (click)="navigate('seller')">💰 Mis Ventas</a>
-    <a (click)="navigate('venta')">➕ Agregar Producto</a>
-  }
-
-  @if (isClient) {
-    <a (click)="navigate('venta')">Vender Productos</a>
+    <a (click)="navigate('vender')">📦 Mis Productos</a>
+    <a (click)="navigate('vender')">💰 Mis Ventas</a>
+    <a (click)="navigate('vender')">➕ Agregar Producto</a>
   }
 
   <a (click)="navigate('ayuda')">Centro de Ayuda</a>
-  <a (click)="navigate('login')">Cerrar Sesión</a>
+  <a (click)="logout()">Cerrar Sesión</a>
 </aside>

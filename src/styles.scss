@@ -7,6 +7,15 @@
   --verde-envio: #00a650;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fondo: #1b1713;
+  --cafe-oscuro: #f5ead8;
+  --blanco: #2b241d;
+  --terracota: #e1904d;
+  --verde-envio: #4ade80;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -16,6 +25,21 @@ body {
   background-color: var(--fondo);
   margin: 0;
   color: var(--cafe-oscuro);
+}
+
+html[data-theme='dark'] :is([class*='card'], [class*='container'], [class*='panel'], [class*='modal'], [class*='form'], [class*='item'], [class*='box'], [class*='section'], [class*='hero']) {
+  background-color: #2b241d;
+  color: var(--cafe-oscuro);
+}
+
+html[data-theme='dark'] :is(.sidebar-header, .nav-sub) {
+  background-color: #2b241d;
+}
+
+html[data-theme='dark'] :is(input, textarea, select) {
+  background-color: #3a3026;
+  color: var(--cafe-oscuro);
+  border-color: #5a4a38;
 }
 
 .btn-carrito {

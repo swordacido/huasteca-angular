@@ -26,6 +26,7 @@
   background-size: cover;
   background-position: center;
   transition: transform 0.3s ease;
+  position: relative;
 
   .tarjeta-producto:hover & {
     transform: scale(1.05);
@@ -408,4 +409,112 @@
   font-size: 1.2rem;
   color: #999;
   grid-column: 1 / -1;
+}
+
+.resultado-busqueda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 20px 0;
+  padding: 14px 18px;
+  background: #fff8ef;
+  border-radius: 12px;
+  color: var(--cafe-oscuro);
+}
+
+.btn-limpiar {
+  border: none;
+  background: var(--terracota);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.categoria-seccion {
+  margin-bottom: 30px;
+}
+
+.categoria-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0 20px;
+  border-bottom: 2px solid var(--dorado);
+  margin: 20px 20px 0;
+
+  h2 {
+    margin: 0;
+    color: var(--cafe-oscuro);
+  }
+}
+
+.categoria-count {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.categoria-chip,
+.fotos-chip {
+  position: absolute;
+  top: 12px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+  background: rgba(74, 44, 42, 0.85);
+}
+
+.categoria-chip {
+  left: 12px;
+}
+
+.fotos-chip {
+  right: 12px;
+  background: rgba(212, 163, 115, 0.95);
+}
+
+.categoria-vacia {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 30px;
+  color: #999;
+  font-style: italic;
+}
+
+.modal-imagen {
+  flex-direction: column;
+}
+
+.modal-categoria {
+  color: var(--terracota);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+}
+
+.galeria-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 14px;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--terracota);
+  }
 }

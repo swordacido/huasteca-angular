@@ -20,3 +20,17 @@
   font-weight: bold !important;
   cursor: pointer;
 }
+
+.chat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: #ff9900;
+  color: #3b2c11;
+  font-size: 0.7rem;
+}

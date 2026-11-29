@@ -16,6 +16,8 @@
 
       @if (loading()) {
         <div class="loading">Cargando tus productos...</div>
+      } @else if (loadError()) {
+        <div class="loading">No pudimos cargar tus productos. Intenta recargar la página.</div>
       }
 
       <div class="productos-grid">
@@ -25,7 +27,10 @@
             <div class="producto-info">
               <h3>{{ product.nombre }}</h3>
               <p class="desc">{{ product.descripcion }}</p>
-              <div class="precio">${{ product.precio }}</div>
+              @if (product.categoria) {
+                <div class="categoria">{{ product.categoria }}</div>
+              }
+              <div class="precio"><span>Costo:</span> ${{ product.precio }}</div>
               <div class="stock">Stock: {{ product.stock }}</div>
               <div class="actions">
                 <button class="btn-edit" (click)="openEditModal(product)">Editar</button>
@@ -40,6 +45,20 @@
         }
       </div>
     </div>
+
+    <details class="terms-section">
+      <summary>Términos de uso para vendedores</summary>
+      <div class="terms-content">
+        <ol>
+          <li>Publica únicamente productos propios, artesanales o autorizados por su creador.</li>
+          <li>Indica el costo real, la descripción y el stock disponible de cada producto.</li>
+          <li>Mantén precios e imágenes actualizados; evita información engañosa.</li>
+          <li>No publiques artículos prohibidos, falsificados o que infrinjan derechos de terceros.</li>
+          <li>Responde mensajes y coordina envíos o entregas con tus compradores.</li>
+          <li>Huasteca puede retirar publicaciones que no cumplan estos términos.</li>
+        </ol>
+      </div>
+    </details>
 
     <div class="ventas-section">
       <h2>Mis Ventas</h2>
@@ -59,7 +78,7 @@
         @for (venta of ventas(); track venta.id) {
           <div class="venta-item">
             <span class="fecha">{{ venta.fecha }}</span>
-            <span class="producto">{{ venta.producto }}</span>
+            <span class="producto">{{ venta.producto_nombre }}</span>
             <span class="cantidad">{{ venta.cantidad }} unidades</span>
             <span class="total">${{ venta.total }}</span>
           </div>
@@ -126,4 +145,44 @@
       </form>
     </div>
   </div>
+}
+
+@if (chatOpen()) {
+  <div class="support-chat">
+    <div class="chat-header">
+      <span>💬 Soporte Huasteca</span>
+      <button type="button" (click)="toggleChat()" aria-label="Cerrar chat">✕</button>
+    </div>
+    <div class="chat-messages">
+      @if (chatLoading()) {
+        <p class="chat-note">Cargando mensajes...</p>
+      }
+      @for (message of chatMessages(); track message.id) {
+        <div class="chat-bubble" [class.mine]="message.sender_role === 'VENDEDOR'">
+          {{ message.text }}
+          @if (message.reply) {
+            <div class="reply">↳ {{ message.reply }}</div>
+          }
+        </div>
+      } @empty {
+        @if (!chatLoading()) {
+          <p class="chat-note">Aún no hay mensajes de soporte.</p>
+        }
+      }
+    </div>
+    <div class="chat-actions">
+      <button type="button" class="chat-help" (click)="openAyuda()">Centro de Ayuda</button>
+    </div>
+    @if (canSend) {
+      <div class="chat-input">
+        <input type="text" [(ngModel)]="chatText" placeholder="Escribe tu consulta..."
+          (keyup.enter)="sendChatMessage()" [disabled]="chatSending()" aria-label="Mensaje de soporte">
+        <button type="button" (click)="sendChatMessage()" [disabled]="chatSending()">Enviar</button>
+      </div>
+    } @else {
+      <p class="chat-note">Los administradores responden desde Ayuda.</p>
+    }
+  </div>
+} @else {
+  <button type="button" class="chat-fab" (click)="toggleChat()">💬 Soporte</button>
 }

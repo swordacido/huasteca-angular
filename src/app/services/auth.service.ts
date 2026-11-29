@@ -41,8 +41,13 @@ export class AuthService {
     const stored = localStorage.getItem('huasteca_user');
     const token = localStorage.getItem('huasteca_token');
     if (stored && token) {
-      this._currentUser.set(JSON.parse(stored));
-      this._isAuthenticated.set(true);
+      try {
+        this._currentUser.set(JSON.parse(stored));
+        this._isAuthenticated.set(true);
+      } catch {
+        localStorage.removeItem('huasteca_user');
+        localStorage.removeItem('huasteca_token');
+      }
     }
   }
 
@@ -99,9 +104,12 @@ export class AuthService {
   }
 
   getCurrentUser(): Observable<User> {
-    const token = this.getToken();
-    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-    return this.http.get<User>(`${this.API_URL}/me`, { headers });
+    return this.http.get<{ user: User }>(`${this.API_URL}/me`).pipe(map((response) => response.user));
+  }
+
+  updateUser(user: User): void {
+    this._currentUser.set(user);
+    localStorage.setItem('huasteca_user', JSON.stringify(user));
   }
 
   logout(): void {

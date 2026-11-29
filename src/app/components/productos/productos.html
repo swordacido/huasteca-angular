@@ -1,29 +1,50 @@
-<div class="contenedor-productos">
+<div class="catalogo">
   @if (loading()) {
     <div class="loading">Cargando productos...</div>
   }
 
-  @for (product of productos(); track product.id) {
-    <div class="tarjeta-producto" (click)="openProductModal(product)">
-      <div class="foto-producto" [style.background-image]="'url(' + product.imagen_url + ')'"></div>
-      <div class="info-producto">
-        <div class="precio">${{ product.precio }}</div>
-        <div class="nombre-prod">{{ product.nombre }}</div>
-        <p class="descripcion-corta">{{ product.descripcion }}</p>
-        <div class="stock-info" [class.sin-stock]="product.stock === 0">
-          @if (product.stock > 0) {
-            <span>{{ product.stock }} disponibles</span>
-          } @else {
-            <span>Sin stock</span>
-          }
-        </div>
-        <button class="btn-carrito" (click)="openProductModal(product); $event.stopPropagation()">Ver más y comprar</button>
-      </div>
+  @if (searchQuery()) {
+    <div class="resultado-busqueda">
+      <span>Resultados para "<strong>{{ searchQuery() }}</strong>": {{ filteredProductos().length }}</span>
+      <button class="btn-limpiar" (click)="clearSearch()">Limpiar búsqueda</button>
     </div>
-  } @empty {
-    @if (!loading()) {
-      <div class="no-products">No hay productos disponibles</div>
-    }
+  }
+
+  @for (group of grupos(); track group.nombre) {
+    <section class="categoria-seccion">
+      <div class="categoria-header">
+        <h2>{{ group.nombre }}</h2>
+        <span class="categoria-count">{{ group.productos.length }} productos</span>
+      </div>
+
+      <div class="contenedor-productos">
+        @for (product of group.productos; track product.id) {
+          <div class="tarjeta-producto" (click)="openProductModal(product)">
+            <div class="foto-producto" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
+              <span class="categoria-chip">{{ categoryOf(product) }}</span>
+              @if (galleryImages(product).length > 1) {
+                <span class="fotos-chip">{{ galleryImages(product).length }} fotos</span>
+              }
+            </div>
+            <div class="info-producto">
+              <div class="precio">${{ product.precio }}</div>
+              <div class="nombre-prod">{{ product.nombre }}</div>
+              <p class="descripcion-corta">{{ product.descripcion }}</p>
+              <div class="stock-info" [class.sin-stock]="product.stock === 0">
+                @if (product.stock > 0) {
+                  <span>{{ product.stock }} disponibles</span>
+                } @else {
+                  <span>Sin stock</span>
+                }
+              </div>
+              <button class="btn-carrito" (click)="openProductModal(product); $event.stopPropagation()">Ver más y comprar</button>
+            </div>
+          </div>
+        } @empty {
+          <div class="categoria-vacia">No hay productos en esta categoría</div>
+        }
+      </div>
+    </section>
   }
 </div>
 
@@ -34,11 +55,24 @@
 
       <div class="modal-grid">
         <div class="modal-imagen">
-          <div class="imagen-producto" [style.background-image]="'url(' + selectedProduct()!.imagen_url + ')'"></div>
+          <div class="imagen-producto" [style.background-image]="'url(' + selectedImage() + ')'"></div>
+          @if (galleryImages(selectedProduct()!).length > 1) {
+            <div class="galeria-thumbs">
+              @for (img of galleryImages(selectedProduct()!); track img) {
+                <button
+                  class="thumb"
+                  [class.active]="selectedImage() === img"
+                  [style.background-image]="'url(' + img + ')'"
+                  (click)="selectImage(img)"
+                ></button>
+              }
+            </div>
+          }
         </div>
 
         <div class="modal-detalles">
           <h2 class="modal-titulo">{{ selectedProduct()!.nombre }}</h2>
+          <div class="modal-categoria">{{ categoryOf(selectedProduct()!) }}</div>
           <div class="modal-precio">${{ selectedProduct()!.precio }}</div>
 
           <div class="modal-descripcion">

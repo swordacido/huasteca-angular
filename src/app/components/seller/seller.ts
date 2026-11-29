@@ -1,9 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth.service';
-import { Product } from '../../models/types';
+import { AppStateService } from '../../services/app-state';
+import { ChatMessage, Product, Venta } from '../../models/types';
 
 @Component({
   selector: 'app-seller',
@@ -12,17 +13,29 @@ import { Product } from '../../models/types';
   templateUrl: './seller.html',
   styleUrl: './seller.scss',
 })
-export class Seller implements OnInit {
+export class Seller implements OnInit, OnDestroy {
   private api = inject(ApiService);
+  private state = inject(AppStateService);
   auth = inject(AuthService);
 
   misProductos = signal<Product[]>([]);
   loading = signal(true);
+  loadError = signal(false);
   showModal = signal(false);
   isEditing = signal(false);
-  ventas = signal<any[]>([]);
+  ventas = signal<Venta[]>([]);
   selectedFile = signal<File | null>(null);
   previewUrl = signal<string | null>(null);
+  chatOpen = signal(false);
+  chatLoading = signal(false);
+  chatSending = signal(false);
+  chatText = '';
+  chatMessages = signal<ChatMessage[]>([]);
+  private chatTimer?: number;
+
+  get canSend(): boolean {
+    return this.auth.currentUser()?.role === 'VENDEDOR';
+  }
 
   productForm = {
     id: '',
@@ -40,25 +53,22 @@ export class Seller implements OnInit {
 
   loadMyProducts() {
     this.loading.set(true);
-    const userId = this.auth.currentUser()?.id;
-
-    this.api.getProducts().subscribe({
+    this.api.getMyProducts().subscribe({
       next: (response) => {
-        const misProd = response.products.filter(p => p.vendedor_id === userId);
-        this.misProductos.set(misProd);
+        this.misProductos.set(response.products || []);
         this.loading.set(false);
+        this.loadError.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => {
+        this.loading.set(false);
+        this.loadError.set(true);
+      }
     });
   }
 
   loadMySales() {
-    this.api.getVentas().subscribe({
-      next: (res) => {
-        const userId = this.auth.currentUser()?.id;
-        const misVentas = res.ventas.filter(v => v.vendedor_id === userId);
-        this.ventas.set(misVentas);
-      },
+    this.api.getMyVentas().subscribe({
+      next: (res) => this.ventas.set(res.ventas || []),
       error: (err) => console.error('Error loading sales:', err)
     });
   }
@@ -137,6 +147,55 @@ export class Seller implements OnInit {
         next: () => this.loadMyProducts()
       });
     }
+  }
+
+  toggleChat() {
+    const next = !this.chatOpen();
+    this.chatOpen.set(next);
+    if (next) {
+      this.loadChatMessages();
+      this.chatTimer = window.setInterval(() => this.loadChatMessages(true), 5000);
+    } else if (this.chatTimer) {
+      clearInterval(this.chatTimer);
+      this.chatTimer = undefined;
+    }
+  }
+
+  private loadChatMessages(silent = false) {
+    if (!silent) this.chatLoading.set(true);
+    this.api.getChatMessages().subscribe({
+      next: (response) => {
+        this.chatMessages.set(response.messages || []);
+        this.chatLoading.set(false);
+      },
+      error: () => this.chatLoading.set(false)
+    });
+  }
+
+  sendChatMessage() {
+    const text = this.chatText.trim();
+    if (!text || !this.canSend) return;
+
+    this.chatSending.set(true);
+    this.api.sendChatMessage(text).subscribe({
+      next: () => {
+        this.chatText = '';
+        this.chatSending.set(false);
+        this.loadChatMessages(true);
+      },
+      error: () => this.chatSending.set(false)
+    });
+  }
+
+  openAyuda() {
+    if (this.chatTimer) clearInterval(this.chatTimer);
+    this.chatTimer = undefined;
+    this.chatOpen.set(false);
+    this.state.navigateTo('ayuda');
+  }
+
+  ngOnDestroy() {
+    if (this.chatTimer) clearInterval(this.chatTimer);
   }
 
   closeModal() {

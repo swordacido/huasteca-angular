@@ -5,21 +5,15 @@ import { AuthService } from '../services/auth.service';
 export const roleGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const expectedRoles = route.data['roles'] as string[];
+  const expectedRoles = route.data['roles'] as string[] | undefined;
 
   const user = auth.currentUser();
-
-  if (!auth.isAuthenticated()) {
-    router.navigate(['/login']);
-    return false;
+  if (!auth.isAuthenticated() || !user) {
+    return router.createUrlTree(['/login']);
   }
 
-  if (expectedRoles && user) {
-    const hasRole = expectedRoles.includes(user.role);
-    if (!hasRole) {
-      router.navigate(['/inicio']);
-      return false;
-    }
+  if (expectedRoles?.length && !expectedRoles.includes(user.role)) {
+    return router.createUrlTree(['/inicio']);
   }
 
   return true;

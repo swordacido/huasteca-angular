@@ -33,7 +33,12 @@
     <div class="products-grid">
       @for (product of productos(); track product.id) {
         <div class="product-card">
-          <div class="product-image" [style.background-image]="'url(' + product.imagen_url + ')'"></div>
+          <div class="product-image" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
+            <span class="admin-categoria">{{ categoryOf(product) }}</span>
+            @if (galleryImages(product).length > 1) {
+              <span class="admin-fotos">{{ galleryImages(product).length }} fotos</span>
+            }
+          </div>
           <div class="product-info">
             <h3>{{ product.nombre }}</h3>
             <div class="price">${{ product.precio }}</div>
@@ -69,7 +74,16 @@
               <label>Descripción</label>
               <textarea [(ngModel)]="productForm.descripcion" name="descripcion" rows="3"></textarea>
             </div>
-            
+
+            <div class="form-group">
+              <label>Categoría</label>
+              <select [(ngModel)]="productForm.categoria" name="categoria" required>
+                @for (categoria of categorias; track categoria) {
+                  <option [value]="categoria">{{ categoria }}</option>
+                }
+              </select>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
                 <label>Precio ($)</label>
@@ -83,13 +97,41 @@
             </div>
             
             <div class="form-group">
-              <label>URL de Imagen</label>
+              <label>Imágenes del producto</label>
+              <input type="file" accept="image/*" multiple (change)="onFilesSelected($event)">
+              <span class="form-hint">Puedes seleccionar varias imágenes de tu equipo.</span>
+
+              @if (uploading()) {
+                <span class="form-hint">Subiendo imágenes...</span>
+              }
+              @if (uploadError()) {
+                <span class="form-hint error">{{ uploadError() }}</span>
+              }
+
+              <div class="image-list">
+                @for (imagen of productForm.imagenes || []; track $index) {
+                  <div class="image-item">
+                    <img [src]="imagen" alt="Imagen del producto">
+                    <button type="button" class="remove-image" (click)="removeImage($index)">✕</button>
+                  </div>
+                }
+                @for (preview of previews(); track $index) {
+                  <div class="image-item">
+                    <img [src]="preview" alt="Vista previa">
+                    <button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)">✕</button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>URL de imagen (opcional)</label>
               <input type="text" [(ngModel)]="productForm.imagen_url" name="imagen_url" placeholder="/uploads/producto.jpg">
             </div>
-            
+
             <div class="form-actions">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
-              <button type="submit" class="btn-save" [disabled]="!formRef.form.valid">Guardar</button>
+              <button type="submit" class="btn-save" [disabled]="!formRef.form.valid || uploading()">Guardar</button>
             </div>
           </form>
         </div>

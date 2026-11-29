@@ -92,8 +92,54 @@
     <h3>¿Aún necesitas ayuda?</h3>
     <p>Nuestro equipo de soporte está disponible 24/7</p>
     <div class="contact-options">
-      <button class="btn-primary">💬 Chatear Ahora</button>
+      <button class="btn-primary" (click)="openChat()">💬 Chatear Ahora</button>
       <button class="btn-secondary">📞 Llámanos</button>
     </div>
   </div>
+
+  @if (chatOpen()) {
+    <div class="support-chat">
+      <div class="chat-header">
+        <span>💬 Soporte Huasteca</span>
+        <button type="button" (click)="openChat()" aria-label="Cerrar chat">✕</button>
+      </div>
+      <div class="chat-messages">
+        @if (chatLoading()) {
+          <p class="chat-note">Cargando mensajes...</p>
+        }
+        @for (message of messages(); track message.id) {
+          <div class="chat-msg" [class.mine]="!isAdmin && message.sender_role !== 'ADMIN'">
+            @if (isAdmin) {
+              <small>{{ message.sender_name }} · {{ message.sender_role }}</small>
+            }
+            <div class="bubble">{{ message.text }}</div>
+            @if (message.reply) {
+              <div class="reply">↳ {{ message.reply }}</div>
+            }
+            @if (isAdmin && !message.reply) {
+              <div class="chat-reply">
+                <input type="text" [value]="replyDrafts()[message.id] || ''"
+                  (input)="setReply(message.id, $any($event.target).value)" placeholder="Escribe tu respuesta..."
+                  [attr.aria-label]="'Responder a ' + message.sender_name">
+                <button type="button" (click)="reply(message)">Responder</button>
+              </div>
+            }
+          </div>
+        } @empty {
+          @if (!chatLoading()) {
+            <p class="chat-note">Aún no hay mensajes de soporte.</p>
+          }
+        }
+      </div>
+      @if (canSend) {
+        <div class="chat-input">
+          <input type="text" [(ngModel)]="messageText" placeholder="Escribe tu consulta..."
+            (keyup.enter)="sendMessage()" [disabled]="chatSending()" aria-label="Mensaje de soporte">
+          <button type="button" (click)="sendMessage()" [disabled]="chatSending()">Enviar</button>
+        </div>
+      } @else {
+        <p class="chat-note">Responde los mensajes pendientes desde cada tarjeta.</p>
+      }
+    </div>
+  }
 </div>

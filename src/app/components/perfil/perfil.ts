@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, effect } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
@@ -22,20 +22,10 @@ export class Perfil implements OnInit {
   editName = '';
   selectedFile = signal<File | null>(null);
   previewUrl = signal<string | null>(null);
-
-  constructor() {
-    effect(() => {
-      const user = this.auth.currentUser();
-      if (user) {
-        this.usuario.set(user);
-      } else {
-        const token = localStorage.getItem('huasteca_token');
-        if (token) {
-          this.loadUserFromAPI();
-        }
-      }
-    });
-  }
+  fileName = signal('');
+  uploading = signal(false);
+  uploadError = signal('');
+  dragging = signal(false);
 
   ngOnInit() {
     const currentUser = this.auth.currentUser();
@@ -62,38 +52,79 @@ export class Perfil implements OnInit {
   startEdit() {
     this.editName = this.usuario()?.name || '';
     this.isEditing.set(true);
+    this.uploadError.set('');
   }
 
   cancelEdit() {
     this.isEditing.set(false);
-    this.selectedFile.set(null);
-    this.previewUrl.set(null);
+    this.clearSelectedImage();
   }
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      this.selectedFile.set(file);
-      
-      const reader = new FileReader();
-      reader.onload = () => this.previewUrl.set(reader.result as string);
-      reader.readAsDataURL(file);
+    const file = input.files?.[0];
+    if (file) this.useFile(file);
+    input.value = '';
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    if (this.isEditing()) this.dragging.set(true);
+  }
+
+  onDragLeave() {
+    this.dragging.set(false);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file && this.isEditing()) this.useFile(file);
+  }
+
+  private useFile(file: File) {
+    this.uploadError.set('');
+    if (!file.type.startsWith('image/')) {
+      this.uploadError.set('Selecciona un archivo de imagen');
+      return;
     }
+    if (file.size > 2 * 1024 * 1024) {
+      this.uploadError.set('La imagen debe pesar menos de 2 MB');
+      return;
+    }
+    this.selectedFile.set(file);
+    this.fileName.set(file.name);
+    const reader = new FileReader();
+    reader.onload = () => this.previewUrl.set(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  clearSelectedImage() {
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
+    this.fileName.set('');
+    this.uploadError.set('');
   }
 
   saveProfile() {
     const user = this.usuario();
-    if (!user) return;
+    if (!user || this.uploading()) return;
 
-    let pictureUrl = user.picture_url || '';
-
+    const pictureUrl = user.picture_url || '';
     if (this.selectedFile()) {
-      this.api.uploadImage(this.selectedFile()!).subscribe({
+      this.uploading.set(true);
+      this.uploadError.set('');
+      this.api.uploadProfileImage(this.selectedFile()!).subscribe({
         next: (res) => {
+          this.uploading.set(false);
           this.updateUserProfile(res.url);
         },
-        error: (err) => console.error('Error uploading image:', err)
+        error: (err) => {
+          this.uploading.set(false);
+          this.uploadError.set('No se pudo subir la imagen');
+          console.error('Error uploading image:', err);
+        }
       });
     } else {
       this.updateUserProfile(pictureUrl);
@@ -108,11 +139,10 @@ export class Perfil implements OnInit {
       next: (res) => {
         this.usuario.set(res.user);
         if (res.user) {
-          localStorage.setItem('huasteca_user', JSON.stringify(res.user));
+          this.auth.updateUser(res.user);
         }
         this.isEditing.set(false);
-        this.selectedFile.set(null);
-        this.previewUrl.set(null);
+        this.clearSelectedImage();
       },
       error: (err) => console.error('Error updating profile:', err)
     });

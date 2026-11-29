@@ -1,9 +1,9 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api';
 import { AppStateService } from '../../services/app-state';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/types';
+import { categoryOf, galleryImages, PRODUCT_CATEGORIES, Product } from '../../models/types';
 
 @Component({
   selector: 'app-productos',
@@ -20,7 +20,28 @@ export class Productos implements OnInit {
   productos = signal<Product[]>([]);
   loading = signal(true);
   selectedProduct = signal<Product | null>(null);
+  selectedImage = signal('');
   quantity = signal(1);
+  searchQuery = this.state.searchQuery;
+  categoryOf = categoryOf;
+  galleryImages = galleryImages;
+
+  filteredProductos = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    if (!query) return this.productos();
+    return this.productos().filter(product =>
+      `${product.nombre} ${product.descripcion || ''} ${product.categoria || ''} ${categoryOf(product)}`
+        .toLowerCase()
+        .includes(query)
+    );
+  });
+
+  grupos = computed(() =>
+    PRODUCT_CATEGORIES.map(nombre => ({
+      nombre,
+      productos: this.filteredProductos().filter(product => categoryOf(product) === nombre)
+    }))
+  );
 
   ngOnInit() {
     this.loadProducts();
@@ -30,7 +51,7 @@ export class Productos implements OnInit {
     this.loading.set(true);
     this.api.getProducts().subscribe({
       next: (response) => {
-        this.productos.set(response.products);
+        this.productos.set(response.products || []);
         this.loading.set(false);
       },
       error: () => {
@@ -39,9 +60,18 @@ export class Productos implements OnInit {
     });
   }
 
+  clearSearch() {
+    this.state.searchQuery.set('');
+  }
+
   openProductModal(product: Product) {
     this.selectedProduct.set(product);
+    this.selectedImage.set(galleryImages(product)[0] || '');
     this.quantity.set(1);
+  }
+
+  selectImage(url: string) {
+    this.selectedImage.set(url);
   }
 
   closeModal() {

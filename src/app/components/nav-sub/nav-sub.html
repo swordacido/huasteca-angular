@@ -1,6 +1,13 @@
 <div class="nav-sub">
   <span class="menu-trigger" (click)="openMenu()">☰ Todo</span>
   <span (click)="navigate('inicio')">Ofertas</span>
-  <span (click)="navigate('venta')">Vender</span>
-  <span (click)="navigate('ayuda')">Ayuda</span>
+  @if (canSell) {
+    <span (click)="navigate('venta')">Vender</span>
+  }
+  <span (click)="navigate('ayuda')">
+    Ayuda
+    @if (isAdmin && state.chatUnanswered() > 0) {
+      <b class="chat-badge">{{ state.chatUnanswered() }}</b>
+    }
+  </span>
 </div>

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { AppStateService } from '../../services/app-state';
+import { IconService } from '../../services/icon.service';
 
 @Component({
   selector: 'app-header',
@@ -15,26 +16,31 @@ export class Header {
   auth = inject(AuthService);
   cart = inject(CartService);
   private state = inject(AppStateService);
+  private icons = inject(IconService);
 
-  searchQuery = '';
+  theme = this.state.theme;
+
+  get searchQuery() {
+    return this.state.searchQuery();
+  }
+
+  set searchQuery(value: string) {
+    this.state.searchQuery.set(value);
+  }
 
   onSearch() {
-    console.log('Buscar:', this.searchQuery);
+    this.state.setSearch(this.searchQuery);
   }
 
   navigate(section: string) {
     this.state.navigateTo(section);
   }
-}
 
-import { Component } from '@angular/core';
-import logoUrl from './logo_side.png'; // <-- Ruta relativa al .ts
+  toggleTheme() {
+    this.state.toggleTheme();
+  }
 
-@Component({
-  selector: 'app-header',
-  templateUrl: './header.component.html',
-  // ...
-})
-export class HeaderComponent {
-  logo = logoUrl;
+  icon(name: string) {
+    return this.icons.get(name);
+  }
 }

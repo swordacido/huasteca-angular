@@ -2,19 +2,43 @@
   @if (usuario()) {
     <div class="perfil-header">
       <div class="avatar-section">
-        @if (isEditing() && previewUrl()) {
-          <img [src]="previewUrl()" class="avatar-img">
-        } @else if (usuario()?.picture_url) {
-          <img [src]="usuario()?.picture_url" class="avatar-img">
-        } @else {
-          <div class="avatar">{{ usuario()?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
-        }
-        
+        <div
+          class="avatar-wrapper"
+          [class.dragging]="dragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+        >
+          @if (isEditing() && previewUrl()) {
+            <img [src]="previewUrl()" class="avatar-img">
+          } @else if (usuario()?.picture_url) {
+            <img [src]="usuario()?.picture_url" class="avatar-img">
+          } @else {
+            <div class="avatar">{{ usuario()?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
+          }
+
+          @if (isEditing()) {
+            <label class="avatar-camera" title="Cambiar foto">
+              📷
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden>
+            </label>
+          }
+          @if (isEditing() && previewUrl()) {
+            <span class="preview-badge">Vista previa</span>
+          }
+        </div>
+
         @if (isEditing()) {
-          <label class="upload-btn">
-            📷 Cambiar foto
-            <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden>
-          </label>
+          <p class="photo-hint">Arrastra una imagen o usa 📷 · máx. 2 MB</p>
+        }
+        @if (isEditing() && previewUrl()) {
+          <div class="photo-status">
+            <span class="file-name">{{ fileName() }}</span>
+            <button type="button" class="remove-photo" (click)="clearSelectedImage()">Quitar</button>
+          </div>
+        }
+        @if (uploadError()) {
+          <p class="photo-error">{{ uploadError() }}</p>
         }
       </div>
       
@@ -30,8 +54,10 @@
       
       <div class="header-actions">
         @if (isEditing()) {
-          <button class="btn-save" (click)="saveProfile()">Guardar</button>
-          <button class="btn-cancel" (click)="cancelEdit()">Cancelar</button>
+          <button class="btn-save" (click)="saveProfile()" [disabled]="uploading()">
+            {{ uploading() ? 'Subiendo...' : 'Guardar' }}
+          </button>
+          <button class="btn-cancel" (click)="cancelEdit()" [disabled]="uploading()">Cancelar</button>
         } @else {
           <button class="btn-edit" (click)="startEdit()">✏️ Editar</button>
         }

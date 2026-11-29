@@ -1,59 +1,54 @@
-# HuastecaAngular
+# Huasteca Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+Interfaz web de la tienda de artesanías Huasteca. Permite explorar productos, comprar, administrar catálogo y atender soporte según el rol de cada usuario.
 
-## Development server
-
-To start a local development server, run:
+## Ejecutar
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Abre `http://localhost:4200/`. Para generar la versión de producción:
 
 ```bash
-ng generate component component-name
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Roles y opciones
 
-```bash
-ng generate --help
-```
+### Cliente
+- **Inicio**: ve el catálogo y las imágenes de cada producto.
+- **Buscar**: filtra por nombre o descripción desde el buscador superior.
+- **Categorías**: abre el menú «☰ Todo» y elige una categoría.
+- **Carrito**: agrega productos, cambia cantidades, elimina artículos y compra.
+- **Ayuda**: consulta las preguntas frecuentes y usa «💬 Chatear Ahora» para enviar mensajes.
+- **Perfil**: consulta y edita sus datos y su imagen de perfil.
+- No puede publicar productos ni entrar a los paneles de ventas o administración.
 
-## Building
+### Vendedor
+- Tiene todas las opciones de cliente.
+- **Vender**: abre «☰ Todo → Vender» o «Mi Perfil → 🏪 Vender Productos».
+- **Mis Productos**: crea, edita y elimina sus propios productos.
+- **Costos y stock**: define precio, descripción, categoría, existencias e imágenes.
+- **Términos**: consulta las reglas de publicación antes de vender.
+- **Mis Ventas**: revisa unidades vendidas y total acumulado.
+- **Ayuda**: envía consultas al soporte. No puede responder mensajes ni ver el panel administrador.
 
-To build the project run:
+### Administrador
+- Tiene todas las opciones de cliente y vendedor.
+- **Panel Administrador**: entra desde «Mi Perfil → 📦 Admin Productos».
+- **Productos**: ve totales e inventario, crea, edita y elimina cualquier publicación; admite varias imágenes.
+- **Ventas**: consulta el registro completo de operaciones.
+- **Usuarios**: revisa las cuentas registradas.
+- **Ayuda**: ve todos los mensajes con nombre y rol, responde los pendientes y observa cuántos faltan atender en la barra superior.
+- Puede publicar productos como vendedor, pero no envía mensajes nuevos al soporte: solo responde.
 
-```bash
-ng build
-```
+## Uso rápido
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+1. Inicia sesión desde **Ingresar**.
+2. Abre **☰ Todo** para cambiar de sección; las opciones visibles dependen del rol.
+3. Usa **Mi Perfil** para editar datos o cerrar sesión.
+4. El botón de tema cambia entre modo claro y obscuro y recuerda la elección.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+tiren paro son las 2 de la mañana y sigo aqui
