@@ -1,36 +1,29 @@
 <div class="overlay" [class.active]="isOpen" (click)="close()"></div>
 <aside class="sidebar" [class.open]="isOpen">
   <div class="sidebar-header">
+    <img class="sidebar-logo" src="/img/LogoSlider.png" alt="Huasteca" (click)="navigate('inicio')" />
     Hola, {{ auth.currentUser()?.name || 'Identifícate' }}
-    @if (isAdmin) {
-      <span class="role-badge admin">Admin</span>
-    } @else if (isSeller) {
-      <span class="role-badge seller">Vendedor</span>
-    } @else {
-      <span class="role-badge client">Cliente</span>
-    }
+    @if (isAdmin) { <span class="role-badge admin">Admin</span> }
+    @else if (isSeller) { <span class="role-badge seller">Vendedor</span> }
+    @else { <span class="role-badge client">Cliente</span> }
   </div>
 
   <a (click)="navigate('inicio')">Inicio</a>
-  <a (click)="navigate('perfil')">Mi Perfil</a>
+  <a (click)="navigate('perfil')">Mi Perfil / Compras</a>
+  <a (click)="navigate('carrito')">Carrito</a>
+  <a (click)="navigate('favoritos')">Favoritos</a>
 
   @if (canSell) {
-    <a (click)="navigate('venta')">🏪 Vender Productos</a>
+    <div class="section-title">Ventas</div>
+    <a (click)="navigate('vender')">🏪 Panel Vendedor</a>
   }
 
   @if (isAdmin) {
-    <div class="section-title">Panel Administrador</div>
-    <a (click)="navigate('admin')">📦 Admin Productos</a>
-    <a (click)="navigate('admin')">📊 Registro de Ventas</a>
-  }
-
-  @if (isSeller) {
-    <div class="section-title">Panel Vendedor</div>
-    <a (click)="navigate('vender')">📦 Mis Productos</a>
-    <a (click)="navigate('vender')">💰 Mis Ventas</a>
-    <a (click)="navigate('vender')">➕ Agregar Producto</a>
+    <div class="section-title">Administración</div>
+    <a (click)="navigate('admin')">📦 Admin / Pedidos / Chat</a>
   }
 
   <a (click)="navigate('ayuda')">Centro de Ayuda</a>
-  <a (click)="logout()">Cerrar Sesión</a>
+  @if (auth.isAuthenticated()) { <a (click)="logout()">Cerrar Sesión</a> }
+  @else { <a (click)="navigate('login')">Iniciar Sesión</a> }
 </aside>

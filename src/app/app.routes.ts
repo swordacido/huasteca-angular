@@ -1,5 +1,7 @@
 import { Routes, CanActivateFn } from '@angular/router';
 import { Productos } from './components/productos/productos';
+import { ProductoDetalle } from './components/producto-detalle/producto-detalle';
+import { Favoritos } from './components/favoritos/favoritos';
 import { Auth } from './components/auth/auth';
 import { Perfil } from './components/perfil/perfil';
 import { Ayuda } from './components/ayuda/ayuda';
@@ -12,6 +14,8 @@ import { roleGuard } from './guards/role.guard';
 export const routes: Routes = [
   { path: '', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'inicio', component: Productos },
+  { path: 'producto/:id', component: ProductoDetalle },
+  { path: 'favoritos', component: Favoritos },
   { path: 'login', component: Auth },
   { path: 'auth/callback', component: Auth },
   { path: 'perfil', component: Perfil },

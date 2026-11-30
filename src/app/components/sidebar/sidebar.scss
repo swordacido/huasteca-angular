@@ -14,6 +14,15 @@
   }
 }
 
+.sidebar-logo {
+  height: 72px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  align-self: center;
+  cursor: pointer;
+}
+
 .sidebar-header {
   background-color: var(--cafe-oscuro);
   color: white;

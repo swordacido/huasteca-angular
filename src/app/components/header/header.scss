@@ -28,13 +28,48 @@ header {
   white-space: nowrap;
 
   &:hover {
-    color: #ff9900;
+    color: var(--dorado);
   }
 
   img {
     display: block;
     height: 120px;
     width: auto;
+  }
+}
+
+.deliver-to {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+  max-width: 190px;
+
+  &:hover { border-color: var(--dorado); background: rgba(255, 255, 255, 0.12); }
+}
+
+.deliver-pin {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--dorado);
+}
+
+.deliver-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  small { font-size: 0.7rem; opacity: 0.85; }
+  strong {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -63,7 +98,7 @@ header {
 }
 
 .search-btn {
-  background: #ff9900;
+  background: var(--dorado);
   border: none;
   padding: 0 15px;
   cursor: pointer;
@@ -87,7 +122,7 @@ header {
     font-size: 0.95rem;
 
     &:hover {
-      color: #ff9900;
+      color: var(--dorado);
     }
   }
 }
@@ -128,8 +163,8 @@ header {
     position: absolute;
     top: -8px;
     right: -8px;
-    background: #ff9900;
-    color: rgb(59, 44, 17);
+    background: var(--terracota);
+    color: #fff;
     font-size: 0.75rem;
     font-weight: 700;
     min-width: 20px;
@@ -139,4 +174,19 @@ header {
     align-items: center;
     justify-content: center;
   }
+}
+
+@media (max-width: 900px) {
+  .header-content { flex-wrap: wrap; gap: 10px; padding: 8px 12px; }
+  .logo img { height: 72px; }
+  .deliver-to { max-width: 220px; }
+  .search-container { order: 3; width: 100%; max-width: none; margin: 0; }
+  .user-menu { margin-left: auto; gap: 12px; }
+}
+@media (max-width: 560px) {
+  .logo img { height: 56px; }
+  .deliver-to { order: 4; width: 100%; max-width: none; justify-content: center; padding: 5px 10px; }
+  .user-menu > span { font-size: .85rem; }
+  .theme-toggle { width: 32px; height: 32px; }
+  .carrito-wrapper img { width: 24px; }
 }

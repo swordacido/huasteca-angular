@@ -2,40 +2,53 @@
   <div class="auth-container">
     @if (auth.isAuthenticated()) {
       <div class="auth-card success">
-        <h2>✅ Sesión Iniciada</h2>
-        <p>Has iniciado sesión como:</p>
+        <h2>✅ Sesión iniciada</h2>
+        <p class="auth-subtitle">Tu cuenta de Huasteca está lista para usar.</p>
+
         <div class="user-info">
-          <strong>{{ auth.currentUser()?.name || 'Usuario' }}</strong>
-          <br>
-          <small>{{ auth.currentUser()?.email || '' }}</small>
-          <br>
-          <span class="role-badge" [class]="'role-' + (auth.currentUser()?.role?.toLowerCase() || 'cliente')">
-            {{ auth.currentUser()?.role || 'CLIENTE' }}
-          </span>
+          @if (auth.currentUser()?.picture_url) {
+            <img class="profile-photo" [src]="auth.currentUser()?.picture_url" alt="Foto de perfil" />
+          } @else {
+            <div class="profile-photo placeholder">{{ auth.currentUser()?.name?.charAt(0) || 'U' }}</div>
+          }
+          <div class="profile-summary">
+            <strong>{{ auth.currentUser()?.name || 'Usuario' }}</strong>
+            <small>{{ auth.currentUser()?.email || '' }}</small>
+            <span class="role-badge" [class]="'role-badge role-' + (auth.currentUser()?.role?.toLowerCase() || 'cliente')">
+              {{ auth.currentUser()?.role || 'CLIENTE' }}
+            </span>
+          </div>
         </div>
+
+        <div class="profile-details">
+          <div><span>Correo</span><strong>{{ auth.currentUser()?.email || '—' }}</strong></div>
+          <div><span>Rol</span><strong>{{ auth.currentUser()?.role || 'CLIENTE' }}</strong></div>
+          <div><span>Miembro desde</span><strong>{{ auth.currentUser()?.created_at | date:'mediumDate' }}</strong></div>
+          <div><span>ID de cuenta</span><strong class="mono">{{ auth.currentUser()?.id || '—' }}</strong></div>
+        </div>
+
         <div class="actions">
-          <button class="btn-primary" (click)="navigateToInicio()">Ir a Inicio</button>
-          <button class="btn-secondary" (click)="logout()">Cerrar Sesión</button>
+          <button class="btn-primary" (click)="navigateToInicio()">Ir a inicio</button>
+          <button class="btn-primary" (click)="navigateToPerfil()">Mi perfil</button>
+          <button class="btn-secondary" (click)="logout()">Cerrar sesión</button>
         </div>
       </div>
     } @else {
       <div class="auth-card">
-        <h2>{{ isLogin() ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
-        
+        <h2>Identifícate o inicia sesión</h2>
+        <p class="auth-subtitle">Entra con tu cuenta de Google para comprar, vender y seguir tus pedidos en la Huasteca.</p>
+
         <div class="google-btn" (click)="loginWithGoogle()">
-          <img src="https://developers.google.com/identity/images/g-logo.png" alt="G">
-          <span>{{ loading() ? 'Conectando...' : 'Continuar con Google' }}</span>
+          <img src="https://developers.google.com/identity/images/g-logo.png" alt="G" />
+          <span>{{ loading() ? 'Conectando...' : 'Iniciar sesión con Google' }}</span>
         </div>
-        
+
         @if (error()) {
           <div class="error-message">{{ error() }}</div>
         }
-      </div>
 
-      <p class="auth-switch">
-        {{ isLogin() ? '¿Eres nuevo?' : '¿Ya tienes cuenta?' }}
-        <a (click)="toggleAuth()">{{ isLogin() ? 'Crea tu cuenta' : 'Inicia sesión' }}</a>
-      </p>
+        <p class="auth-note">Al continuar aceptas nuestros términos de uso y privacidad.</p>
+      </div>
     }
   </div>
 </div>

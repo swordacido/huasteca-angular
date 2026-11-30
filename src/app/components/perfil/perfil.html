@@ -1,107 +1,82 @@
 <div class="perfil-container">
-  @if (usuario()) {
-    <div class="perfil-header">
-      <div class="avatar-section">
-        <div
-          class="avatar-wrapper"
-          [class.dragging]="dragging()"
-          (dragover)="onDragOver($event)"
-          (dragleave)="onDragLeave()"
-          (drop)="onDrop($event)"
-        >
-          @if (isEditing() && previewUrl()) {
-            <img [src]="previewUrl()" class="avatar-img">
-          } @else if (usuario()?.picture_url) {
-            <img [src]="usuario()?.picture_url" class="avatar-img">
-          } @else {
-            <div class="avatar">{{ usuario()?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
-          }
+  <div class="perfil-header">
+    <div class="foto-perfil">
+      @if (usuario()?.picture_url) { <img [src]="usuario()?.picture_url" alt="Foto de perfil"> }
+      @else { <div class="foto-placeholder">{{ usuario()?.name?.charAt(0) || 'U' }}</div> }
+    </div>
+    <div class="perfil-nombre">
+      <h1>{{ usuario()?.name || 'Mi Perfil' }}</h1>
+      <p>{{ usuario()?.email }}</p>
+    </div>
+  </div>
 
-          @if (isEditing()) {
-            <label class="avatar-camera" title="Cambiar foto">
-              📷
-              <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden>
-            </label>
-          }
-          @if (isEditing() && previewUrl()) {
-            <span class="preview-badge">Vista previa</span>
-          }
+  <div class="ubicacion-card">
+    <div class="ubicacion-icon">⌖</div>
+    <div class="ubicacion-texto">
+      <span>Entregar en</span>
+      <strong>{{ usuario()?.ubicacion || 'Agrega tu ubicación para ver lugares cercanos' }}</strong>
+      <small>Configura tu zona de entrega como en una tienda cercana.</small>
+    </div>
+    <button class="btn-ubicacion" (click)="startEdit()">Cambiar ubicación</button>
+  </div>
+
+  <div class="perfil-info">
+    <div class="section-header">
+      <h2>Información Personal</h2>
+      @if (!isEditing()) { <button class="btn-edit" (click)="startEdit()">Editar</button> }
+    </div>
+
+    @if (isEditing()) {
+      <div class="edit-form">
+        <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="editName"></div>
+        <div class="form-group">
+          <label>Ubicación / zona de entrega</label>
+          <input type="text" [(ngModel)]="editUbicacion" placeholder="Ej. Ciudad de México, Roma Norte">
+          <small>Ej. colonia, ciudad o estado. Se mostrará en el encabezado.</small>
         </div>
-
-        @if (isEditing()) {
-          <p class="photo-hint">Arrastra una imagen o usa 📷 · máx. 2 MB</p>
-        }
-        @if (isEditing() && previewUrl()) {
-          <div class="photo-status">
-            <span class="file-name">{{ fileName() }}</span>
-            <button type="button" class="remove-photo" (click)="clearSelectedImage()">Quitar</button>
+        <div class="form-group"><label>Foto de Perfil</label>
+          <div class="file-upload-area" [class.dragover]="dragging()" (click)="fileInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+            <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display:none">
+            @if (previewUrl()) { <img [src]="previewUrl()" class="preview-img"> }
+            @else { <div class="upload-placeholder"><span class="icon">📷</span><span>Arrastra una imagen o haz clic para seleccionar</span></div> }
           </div>
-        }
-        @if (uploadError()) {
-          <p class="photo-error">{{ uploadError() }}</p>
-        }
+          @if (fileName()) { <div class="file-name">{{ fileName() }} <button type="button" class="clear-file" (click)="clearSelectedImage()">Quitar</button></div> }
+          @if (uploadError()) { <div class="error-msg">{{ uploadError() }}</div> }
+        </div>
+        <div class="form-actions"><button class="btn-cancel" (click)="cancelEdit()">Cancelar</button><button class="btn-save" (click)="saveProfile()" [disabled]="uploading()">{{ uploading() ? 'Subiendo...' : 'Guardar' }}</button></div>
       </div>
-      
-      <div class="header-info">
-        @if (isEditing()) {
-          <input type="text" [(ngModel)]="editName" class="edit-name-input">
-        } @else {
-          <h1>{{ usuario()?.name || 'Usuario' }}</h1>
-        }
-        <p>{{ usuario()?.email || '' }}</p>
-        <span class="role-badge" [class]="'role-' + (usuario()?.role?.toLowerCase() || 'cliente')">{{ usuario()?.role || 'CLIENTE' }}</span>
+    } @else {
+      <div class="info-grid">
+        <div class="info-item"><span class="label">Nombre</span><span class="value">{{ usuario()?.name }}</span></div>
+        <div class="info-item"><span class="label">Email</span><span class="value">{{ usuario()?.email }}</span></div>
+        <div class="info-item"><span class="label">Ubicación</span><span class="value">{{ usuario()?.ubicacion || 'Sin definir' }}</span></div>
+        <div class="info-item"><span class="label">Rol</span><span class="value role-badge" [class]="'role-badge role-' + (usuario()?.role?.toLowerCase() || 'cliente')">{{ usuario()?.role || 'CLIENTE' }}</span></div>
       </div>
-      
-      <div class="header-actions">
-        @if (isEditing()) {
-          <button class="btn-save" (click)="saveProfile()" [disabled]="uploading()">
-            {{ uploading() ? 'Subiendo...' : 'Guardar' }}
-          </button>
-          <button class="btn-cancel" (click)="cancelEdit()" [disabled]="uploading()">Cancelar</button>
-        } @else {
-          <button class="btn-edit" (click)="startEdit()">✏️ Editar</button>
-        }
-      </div>
-    </div>
-  } @else {
-    <div class="loading">Cargando perfil...</div>
-  }
+    }
+  </div>
 
-  @if (usuario()) {
-    <div class="perfil-grid">
-      <div class="perfil-card">
-        <h3>📋 Información de Cuenta</h3>
-        <div class="info-row">
-          <label>Nombre</label>
-          <span>{{ usuario()?.name || 'No registrado' }}</span>
-        </div>
-        <div class="info-row">
-          <label>Email</label>
-          <span>{{ usuario()?.email || 'No registrado' }}</span>
-        </div>
-        <div class="info-row">
-          <label>Rol</label>
-          <span [class]="'role-' + (usuario()?.role?.toLowerCase() || 'cliente')">{{ usuario()?.role || 'CLIENTE' }}</span>
-        </div>
+  <div class="perfil-info">
+    <div class="section-header"><h2>Mis compras / pedidos</h2><button class="btn-edit" (click)="loadOrders()">Actualizar</button></div>
+    @if (loadingOrders()) { <p>Cargando pedidos...</p> }
+    @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.id) {
+          <div class="order-card">
+            <div class="order-top">
+              <div><strong>{{ order.order_number }}</strong><div class="muted">{{ order.created_at | date:'medium' }}</div></div>
+              <span class="status" [class]="'status ' + statusClass(order.status)">{{ order.status }}</span>
+            </div>
+            <div class="order-items">
+              @for (item of order.items; track item.producto_id + item.cantidad) {
+                <div class="order-item"><span>{{ item.producto_nombre }} x{{ item.cantidad }}</span><span>${{ item.subtotal }}</span></div>
+              }
+            </div>
+            <div class="order-bottom"><span>{{ order.payment_method || 'PENDIENTE' }}</span><strong>Total: ${{ order.total }}</strong></div>
+          </div>
+        } @empty { <p class="muted">Aún no tienes pedidos registrados.</p> }
       </div>
+    }
+  </div>
 
-      <div class="perfil-card">
-        <h3>📦 Mis Pedidos</h3>
-        <div class="info-row">
-          <label>Total pedidos</label>
-          <span>0</span>
-        </div>
-        <div class="info-row">
-          <label>En proceso</label>
-          <span>0</span>
-        </div>
-        <div class="info-row">
-          <label>Entregados</label>
-          <span>0</span>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn-danger" (click)="logout()">Cerrar Sesión</button>
-  }
+  <div class="perfil-actions"><button class="btn-logout" (click)="logout()">Cerrar Sesión</button></div>
 </div>

@@ -1,0 +1,39 @@
+<div class="favoritos-page">
+  <div class="favoritos-header">
+    <div>
+      <h1>Mis favoritos</h1>
+      <p>Productos que guardaste para ver después.</p>
+    </div>
+    @if (favoriteProducts().length) {
+      <button class="btn-vaciar" (click)="favorites.clear()">Vaciar lista</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="estado">Cargando favoritos...</p>
+  } @else if (favoriteProducts().length) {
+    <div class="grid-favoritos">
+      @for (product of favoriteProducts(); track product.id) {
+        <article class="tarjeta-favorito">
+          <div class="foto" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
+            <button class="btn-quitar" (click)="remove(product.id)" aria-label="Quitar de favoritos">♥</button>
+          </div>
+          <div class="info" (click)="openProduct(product)">
+            <strong>{{ product.nombre }}</strong>
+            <span class="precio">${{ product.precio }}</span>
+            @if (product.precio_original && product.precio_original > product.precio) {
+              <span class="antes">Antes ${{ product.precio_original }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="vacio">
+      <span class="corazon">♡</span>
+      <h2>Aún no guardas productos</h2>
+      <p>Toca el corazón en cualquier producto para guardarlo aquí.</p>
+      <button class="btn-explorar" (click)="router.navigate(['/inicio'])">Explorar productos</button>
+    </div>
+  }
+</div>

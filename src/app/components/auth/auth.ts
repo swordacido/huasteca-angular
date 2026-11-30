@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,7 +8,7 @@ import { AppStateService } from '../../services/app-state';
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './auth.html',
   styleUrl: './auth.scss',
 })
@@ -47,6 +48,10 @@ export class Auth implements OnInit {
 
   navigateToInicio() {
     this.state.navigateTo('inicio');
+  }
+
+  navigateToPerfil() {
+    this.state.navigateTo('perfil');
   }
 
   logout() {

@@ -13,15 +13,13 @@
       <div class="cart-items">
         @for (item of getItems(); track item.product.id) {
           <div class="cart-item">
-            <div class="item-image" [style.background-image]="'url(' + item.product.imagen_url + ')'"></div>
-            
+            <div class="item-image" [style.background-image]="'url(' + (item.product.imagen_url || '') + ')'"></div>
             <div class="item-details">
               <h3>{{ item.product.nombre }}</h3>
               <p class="descripcion">{{ item.product.descripcion }}</p>
               <div class="price">${{ item.product.precio }}</div>
-              <div class="stock"> stock disponible: {{ item.product.stock }}</div>
+              <div class="stock">Stock disponible: {{ item.product.stock }}</div>
             </div>
-
             <div class="item-actions">
               <div class="quantity-control">
                 <button (click)="updateCantidad(item.product.id, -1)">-</button>
@@ -30,10 +28,7 @@
               </div>
               <button class="btn-remove" (click)="removeItem(item.product.id)">Eliminar</button>
             </div>
-
-            <div class="item-total">
-              <div class="total-price">${{ item.product.precio * item.cantidad }}</div>
-            </div>
+            <div class="item-total"><div class="total-price">${{ item.product.precio * item.cantidad }}</div></div>
           </div>
         }
       </div>
@@ -41,29 +36,68 @@
       <div class="cart-summary">
         <div class="summary-card">
           <h3>Resumen del Pedido</h3>
-          
-          <div class="summary-row">
-            <span>Productos ({{ getTotalItems() }})</span>
-            <span>${{ getTotal() }}</span>
+          <div class="summary-row"><span>Productos ({{ getTotalItems() }})</span><span>${{ getTotal() }}</span></div>
+          <div class="summary-row"><span>Envío</span><span class="free">Por definir</span></div>
+          <div class="summary-row total"><span>Total</span><span>${{ getTotal() }}</span></div>
+
+          <div class="field-label">Método de pago</div>
+          <div class="payment-options">
+            <label class="payment-option" [class.selected]="paymentMethod === 'PENDIENTE'">
+              <input type="radio" name="paymentMethod" value="PENDIENTE" [(ngModel)]="paymentMethod">
+              <span class="payment-icon">PC</span>
+              <span class="payment-copy"><strong>Pago por coordinar</strong><small>Te contactamos para definirlo</small></span>
+              <span class="payment-tag disponible">Disponible</span>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod === 'CONTRA_ENTREGA'">
+              <input type="radio" name="paymentMethod" value="CONTRA_ENTREGA" [(ngModel)]="paymentMethod">
+              <span class="payment-icon">CE</span>
+              <span class="payment-copy"><strong>Contra entrega</strong><small>Paga cuando recibas tu pedido</small></span>
+              <span class="payment-tag disponible">Disponible</span>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod === 'SUCURSAL_OXXO'">
+              <input type="radio" name="paymentMethod" value="SUCURSAL_OXXO" [(ngModel)]="paymentMethod">
+              <span class="payment-icon">OX</span>
+              <span class="payment-copy"><strong>Pago en sucursal OXXO</strong><small>Recibe una referencia al confirmar</small></span>
+              <span class="payment-tag">Demostrativo</span>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod === 'SUCURSAL_TIENDA'">
+              <input type="radio" name="paymentMethod" value="SUCURSAL_TIENDA" [(ngModel)]="paymentMethod">
+              <span class="payment-icon">TS</span>
+              <span class="payment-copy"><strong>Tienda cercana</strong><small>Paga en un punto autorizado</small></span>
+              <span class="payment-tag">Demostrativo</span>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod === 'SUCURSAL_BANCO'">
+              <input type="radio" name="paymentMethod" value="SUCURSAL_BANCO" [(ngModel)]="paymentMethod">
+              <span class="payment-icon">BN</span>
+              <span class="payment-copy"><strong>Banco en ventanilla</strong><small>Depósito en sucursal bancaria</small></span>
+              <span class="payment-tag">Demostrativo</span>
+            </label>
+            <label class="payment-option bloqueada">
+              <input type="radio" name="paymentMethod" value="TARJETA" disabled>
+              <span class="payment-icon">TC</span>
+              <span class="payment-copy"><strong>Tarjeta de crédito o débito</strong><small>Pago en línea próximamente</small></span>
+              <span class="payment-tag">Próximamente</span>
+            </label>
           </div>
-          
-          <div class="summary-row">
-            <span>Envío</span>
-            <span class="free">Gratis</span>
+          <p class="payment-note">Las opciones de sucursal son visuales: el pedido se registra como pendiente hasta confirmar el pago.</p>
+
+          <div class="field-label con-accion">
+            <span>Dirección / entrega</span>
+            <button type="button" class="btn-usar-ubicacion" (click)="useMyLocation()">Usar mi ubicación</button>
           </div>
-          
-          <div class="summary-row total">
-            <span>Total</span>
-            <span>${{ getTotal() }}</span>
+          <textarea class="field" rows="2" [(ngModel)]="shippingAddress" placeholder="Dirección, punto de entrega o notas de envío"></textarea>
+
+          <label class="field-label">Notas</label>
+          <textarea class="field" rows="2" [(ngModel)]="notes" placeholder="Indicaciones adicionales"></textarea>
+
+          <div class="cart-disclaimer">
+            <p>El precio y la disponibilidad de los productos de Huasteca están sujetos a cambio. En el carrito de compras puedes dejar temporalmente los productos que quieras. Aparecerá el precio más reciente de cada producto.</p>
+            <p>¿Tienes una tarjeta de regalo o código promocional? Te pediremos que ingreses tu código de canje al momento de pagar.</p>
           </div>
 
-          <button class="btn-checkout" (click)="checkout()" [disabled]="loading()">
-            {{ loading() ? 'Procesando...' : 'Comprar Ahora' }}
-          </button>
-
-          @if (!auth.isAuthenticated()) {
-            <p class="login-notice">Inicia sesión para completar tu compra</p>
-          }
+          <button class="btn-checkout" (click)="checkout()" [disabled]="loading()">{{ loading() ? 'Procesando...' : 'Crear Pedido' }}</button>
+          @if (!auth.isAuthenticated()) { <p class="login-notice">Inicia sesión para completar tu compra</p> }
+          <p class="login-notice">Integración de pago en línea (Stripe, etc.) pendiente por requisitos legales/configuración.</p>
         </div>
       </div>
     </div>

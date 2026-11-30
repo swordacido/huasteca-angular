@@ -9,6 +9,7 @@ export interface User {
   email: string;
   name: string;
   picture_url?: string;
+  ubicacion?: string;
   role: 'ADMIN' | 'VENDEDOR' | 'CLIENTE';
   created_at?: string;
 }

@@ -528,3 +528,17 @@
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 }
+
+.subhead { margin: 24px 0 10px; }
+.badge.pendiente{background:#fff3cd;color:#856404}.badge.pagado{background:#d4edda;color:#155724}.badge.enviado{background:#d1ecf1;color:#0c5460}.badge.entregado{background:#cce5ff;color:#004085}.badge.cancelado{background:#f8d7da;color:#721c24}
+.ventas-table select{padding:6px;border-radius:6px;border:1px solid #ccc;max-width:100%}
+@media (max-width: 900px){
+  .admin-nav{flex-wrap:wrap}
+  .admin-nav button{flex:1 1 140px}
+  .products-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .modal-content{width:95vw;max-height:90vh;overflow:auto}
+  .form-row{grid-template-columns:1fr}
+  .ventas-table,.usuarios-table{overflow:auto}
+}
+@media (max-width: 560px){ .stats-grid{grid-template-columns:1fr} }

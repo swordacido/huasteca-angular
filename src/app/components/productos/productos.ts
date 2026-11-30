@@ -1,8 +1,9 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ApiService } from '../../services/api';
 import { AppStateService } from '../../services/app-state';
-import { CartService } from '../../services/cart.service';
+import { FavoritesService } from '../../services/favorites.service';
 import { categoryOf, galleryImages, PRODUCT_CATEGORIES, Product } from '../../models/types';
 
 @Component({
@@ -15,13 +16,11 @@ import { categoryOf, galleryImages, PRODUCT_CATEGORIES, Product } from '../../mo
 export class Productos implements OnInit {
   private api = inject(ApiService);
   private state = inject(AppStateService);
-  private cart = inject(CartService);
+  favorites = inject(FavoritesService);
+  router = inject(Router);
 
   productos = signal<Product[]>([]);
   loading = signal(true);
-  selectedProduct = signal<Product | null>(null);
-  selectedImage = signal('');
-  quantity = signal(1);
   searchQuery = this.state.searchQuery;
   categoryOf = categoryOf;
   galleryImages = galleryImages;
@@ -49,7 +48,7 @@ export class Productos implements OnInit {
 
   loadProducts() {
     this.loading.set(true);
-    this.api.getProducts().subscribe({
+    this.api.getProducts({ limit: 60 }).subscribe({
       next: (response) => {
         this.productos.set(response.products || []);
         this.loading.set(false);
@@ -64,43 +63,18 @@ export class Productos implements OnInit {
     this.state.searchQuery.set('');
   }
 
-  openProductModal(product: Product) {
-    this.selectedProduct.set(product);
-    this.selectedImage.set(galleryImages(product)[0] || '');
-    this.quantity.set(1);
+  openProduct(product: Product) {
+    this.router.navigate(['/producto', product.id]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  selectImage(url: string) {
-    this.selectedImage.set(url);
+  toggleFavorite(product: Product, event: Event) {
+    event.stopPropagation();
+    this.favorites.toggle(product.id);
   }
 
-  closeModal() {
-    this.selectedProduct.set(null);
-  }
-
-  addToCartWithQuantity() {
-    const product = this.selectedProduct();
-    if (product) {
-      this.cart.addItem(product, this.quantity());
-      this.closeModal();
-      setTimeout(() => {
-        this.state.openModal(`✓ ${product.nombre} (${this.quantity()} unidades) agregado al carrito`);
-      }, 100);
-    }
-  }
-
-  increaseQuantity() {
-    const current = this.quantity();
-    const maxStock = this.selectedProduct()?.stock || 1;
-    if (current < maxStock) {
-      this.quantity.set(current + 1);
-    }
-  }
-
-  decreaseQuantity() {
-    const current = this.quantity();
-    if (current > 1) {
-      this.quantity.set(current - 1);
-    }
+  discountPercent(product: Product): number {
+    if (!product.precio_original || product.precio_original <= product.precio) return 0;
+    return Math.round((1 - product.precio / product.precio_original) * 100);
   }
 }

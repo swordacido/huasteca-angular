@@ -64,11 +64,11 @@
                    "maximumWarning": "500kB",
                    "maximumError": "1MB"
                  },
-                 {
-                   "type": "anyComponentStyle",
-                   "maximumWarning": "4kB",
-                   "maximumError": "8kB"
-                 }
+                  {
+                    "type": "anyComponentStyle",
+                    "maximumWarning": "10kB",
+                    "maximumError": "16kB"
+                  }
                ],
                "outputHashing": "all",
                "fileReplacements": [
@@ -100,6 +100,14 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "watch": false
+          }
         }
       }
     }

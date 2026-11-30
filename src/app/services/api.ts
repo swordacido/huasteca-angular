@@ -1,27 +1,44 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { ChatMessage, Product, ProductDTO, User, Venta } from '../models/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, forkJoin, map } from 'rxjs';
+import { ChatMessage, Conversation, Order, Paginated, Product, ProductDetailResponse, ProductDTO, ReviewsResponse, Review, User, Venta } from '../models/types';
 import { environment } from '../../environments/environment';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
   private readonly API_URL = environment.apiUrl;
 
-  getProducts(): Observable<{ products: Product[] }> {
-    return this.http.get<{ products: Product[] }>(`${this.API_URL}/products`);
+  private params(obj: Record<string, string | number | boolean | undefined | null>): HttpParams {
+    let p = new HttpParams();
+    for (const [k, v] of Object.entries(obj)) {
+      if (v !== undefined && v !== null && v !== '') p = p.set(k, String(v));
+    }
+    return p;
   }
 
-  getMyProducts(): Observable<{ products: Product[] }> {
-    return this.http.get<{ products: Product[] }>(`${this.API_URL}/products/mine`);
+  getProducts(opts: { page?: number; limit?: number; search?: string; categoria?: string } = {}): Observable<{ products: Product[] } & Partial<Paginated<Product>>> {
+    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products`, { params: this.params(opts) });
   }
 
-  getProduct(id: string): Observable<{ product: Product }> {
-    return this.http.get<{ product: Product }>(`${this.API_URL}/products/${id}`);
+  getMyProducts(opts: { page?: number; limit?: number } = {}): Observable<{ products: Product[] } & Partial<Paginated<Product>>> {
+    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products/mine`, { params: this.params(opts) });
+  }
+
+  getProduct(id: string): Observable<ProductDetailResponse> {
+    return this.http.get<ProductDetailResponse>(`${this.API_URL}/products/${id}`);
+  }
+
+  getProductReviews(id: string, opts: { page?: number; limit?: number } = {}): Observable<ReviewsResponse> {
+    return this.http.get<ReviewsResponse>(`${this.API_URL}/products/${id}/reviews`, { params: this.params(opts) });
+  }
+
+  createReview(id: string, rating: number, comment: string): Observable<{ review: Review; message: string }> {
+    return this.http.post<{ review: Review; message: string }>(`${this.API_URL}/products/${id}/reviews`, { rating, comment });
+  }
+
+  deleteReview(id: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.API_URL}/admin/reviews/${id}`);
   }
 
   createProduct(product: ProductDTO): Observable<{ product: Product }> {
@@ -48,11 +65,11 @@ export class ApiService {
       formData.append('image', file);
       return this.http.post<{ url: string }>(`${this.API_URL}/products/upload`, formData);
     });
-    return forkJoin(uploads).pipe(map(responses => ({ urls: responses.map(response => response.url) })));
+    return forkJoin(uploads).pipe(map(responses => ({ urls: responses.map(r => r.url) })));
   }
 
   getPerfil(): Observable<User> {
-    return this.http.get<{ user: User }>(`${this.API_URL}/me`).pipe(map((response) => response.user));
+    return this.http.get<{ user: User }>(`${this.API_URL}/me`).pipe(map(r => r.user));
   }
 
   uploadProfileImage(file: File): Observable<{ url: string; message: string }> {
@@ -61,35 +78,78 @@ export class ApiService {
     return this.http.post<{ url: string; message: string }>(`${this.API_URL}/me/upload`, formData);
   }
 
-  createVenta(productoId: string, cantidad: number): Observable<{ message: string; venta: Venta }> {
-    return this.http.post<{ message: string; venta: Venta }>(`${this.API_URL}/ventas`, {
-      producto_id: productoId,
-      cantidad
-    });
-  }
-
-  getVentas(): Observable<{ ventas: Venta[] }> {
-    return this.http.get<{ ventas: Venta[] }>(`${this.API_URL}/admin/ventas`);
-  }
-
-  getMyVentas(): Observable<{ ventas: Venta[] }> {
-    return this.http.get<{ ventas: Venta[] }>(`${this.API_URL}/ventas`);
-  }
-
-  getUsers(): Observable<{ users: User[] }> {
-    return this.http.get<{ users: User[] }>(`${this.API_URL}/admin/users`);
-  }
-
-  updateProfile(data: { name: string; picture_url: string }): Observable<{ user: User }> {
+  updateProfile(data: { name: string; picture_url: string; ubicacion: string }): Observable<{ user: User }> {
     return this.http.put<{ user: User }>(`${this.API_URL}/me`, data);
   }
 
-  getChatMessages(): Observable<{ messages: ChatMessage[] }> {
-    return this.http.get<{ messages: ChatMessage[] }>(`${this.API_URL}/chat`);
+  createVenta(productoId: string, cantidad: number): Observable<{ message: string; venta: Venta; order?: Order }> {
+    return this.http.post<{ message: string; venta: Venta; order?: Order }>(`${this.API_URL}/ventas`, { producto_id: productoId, cantidad });
   }
 
-  sendChatMessage(text: string): Observable<{ message: ChatMessage }> {
-    return this.http.post<{ message: ChatMessage }>(`${this.API_URL}/chat`, { text });
+  createOrder(payload: { items: { producto_id: string; cantidad: number }[]; payment_method?: string; shipping_address?: string; notes?: string }): Observable<{ order: Order }> {
+    return this.http.post<{ order: Order }>(`${this.API_URL}/orders`, payload);
+  }
+
+  getOrders(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ orders: Order[] } & Partial<Paginated<Order>>> {
+    return this.http.get<{ orders: Order[] } & Partial<Paginated<Order>>>(`${this.API_URL}/orders`, { params: this.params(opts) });
+  }
+
+  getOrder(id: string): Observable<{ order: Order }> {
+    return this.http.get<{ order: Order }>(`${this.API_URL}/orders/${id}`);
+  }
+
+  getAdminOrders(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ orders: Order[] } & Partial<Paginated<Order>>> {
+    return this.http.get<{ orders: Order[] } & Partial<Paginated<Order>>>(`${this.API_URL}/admin/orders`, { params: this.params(opts) });
+  }
+
+  updateOrderStatus(id: string, status: string): Observable<{ message: string; status: string }> {
+    return this.http.patch<{ message: string; status: string }>(`${this.API_URL}/admin/orders/${id}/status`, { status });
+  }
+
+  getVentas(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ ventas: Venta[] } & Partial<Paginated<Venta>>> {
+    return this.http.get<{ ventas: Venta[] } & Partial<Paginated<Venta>>>(`${this.API_URL}/admin/ventas`, { params: this.params(opts) });
+  }
+
+  getMyVentas(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ ventas: Venta[] } & Partial<Paginated<Venta>>> {
+    return this.http.get<{ ventas: Venta[] } & Partial<Paginated<Venta>>>(`${this.API_URL}/ventas`, { params: this.params(opts) });
+  }
+
+  getUsers(opts: { page?: number; limit?: number } = {}): Observable<{ users: User[] } & Partial<Paginated<User>>> {
+    return this.http.get<{ users: User[] } & Partial<Paginated<User>>>(`${this.API_URL}/admin/users`, { params: this.params(opts) });
+  }
+
+  // Chat - conversations
+  getConversations(opts: { page?: number; limit?: number } = {}): Observable<{ conversations: Conversation[] } & Partial<Paginated<Conversation>>> {
+    return this.http.get<{ conversations: Conversation[] } & Partial<Paginated<Conversation>>>(`${this.API_URL}/chat/conversations`, { params: this.params(opts) });
+  }
+
+  createConversation(payload: { subject?: string; text?: string }): Observable<{ conversation: Conversation }> {
+    return this.http.post<{ conversation: Conversation }>(`${this.API_URL}/chat/conversations`, payload);
+  }
+
+  getConversationMessages(id: string, opts: { page?: number; limit?: number } = {}): Observable<{ messages: ChatMessage[]; conversation?: Conversation } & Partial<Paginated<ChatMessage>>> {
+    return this.http.get<{ messages: ChatMessage[]; conversation?: Conversation } & Partial<Paginated<ChatMessage>>>(`${this.API_URL}/chat/conversations/${id}/messages`, { params: this.params(opts) });
+  }
+
+  sendConversationMessage(id: string, text: string): Observable<{ message: ChatMessage }> {
+    return this.http.post<{ message: ChatMessage }>(`${this.API_URL}/chat/conversations/${id}/messages`, { text });
+  }
+
+  markConversationRead(id: string): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.API_URL}/chat/conversations/${id}/read`, {});
+  }
+
+  getChatUnreadCount(): Observable<{ unread_conversations: number; unread_messages: number }> {
+    return this.http.get<{ unread_conversations: number; unread_messages: number }>(`${this.API_URL}/chat/unread-count`);
+  }
+
+  // Legacy chat compatibility
+  getChatMessages(): Observable<{ messages: ChatMessage[]; conversation?: Conversation }> {
+    return this.http.get<{ messages: ChatMessage[]; conversation?: Conversation }>(`${this.API_URL}/chat`);
+  }
+
+  sendChatMessage(text: string): Observable<{ message: ChatMessage; conversation_id?: string }> {
+    return this.http.post<{ message: ChatMessage; conversation_id?: string }>(`${this.API_URL}/chat`, { text });
   }
 
   replyChatMessage(id: string, text: string): Observable<{ message: ChatMessage }> {

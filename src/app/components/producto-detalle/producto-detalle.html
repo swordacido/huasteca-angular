@@ -1,0 +1,240 @@
+<div class="detalle-page">
+  @if (loading()) {
+    <div class="estado">Cargando producto...</div>
+  } @else if (error()) {
+    <div class="estado error">
+      <p>{{ error() }}</p>
+      <button class="btn-volver" (click)="router.navigate(['/inicio'])">Volver al inicio</button>
+    </div>
+  } @else if (product(); as product) {
+    <nav class="breadcrumb">
+      <button (click)="router.navigate(['/inicio'])">Inicio</button>
+      <span>/</span>
+      <button (click)="router.navigate(['/inicio'])">{{ categoryOf(product) }}</button>
+      <span>/</span>
+      <span class="actual">{{ product.nombre }}</span>
+    </nav>
+
+    @if (isAdmin()) {
+      <div class="admin-bar">
+        <span>Panel de administrador</span>
+        <button class="btn-eliminar-producto" [disabled]="deletingProduct()" (click)="deleteProduct()">
+          {{ deletingProduct() ? 'Eliminando...' : 'Eliminar producto' }}
+        </button>
+      </div>
+    }
+
+    <section class="detalle-main">
+      <div class="galeria">
+        <div class="imagen-principal" [style.background-image]="'url(' + selectedImage() + ')'"></div>
+        @if (images().length > 1) {
+          <div class="miniaturas">
+            @for (img of images(); track img) {
+              <button
+                class="miniatura"
+                [class.active]="selectedImage() === img"
+                [style.background-image]="'url(' + img + ')'"
+                (click)="selectImage(img)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="info-compra">
+        <span class="categoria-chip">{{ categoryOf(product) }}</span>
+        <h1>{{ product.nombre }}</h1>
+
+        <button class="rating-resumen" (click)="submitReview()">
+          <span class="estrellas">
+            @for (n of starNumbers(averageRating()); track n) {
+              <span class="estrella" [class.llena]="n <= averageRating()">★</span>
+            }
+          </span>
+          <span class="rating-num">{{ averageRating() || 'Sin reseñas' }}</span>
+          <span class="rating-count">({{ ratingCount() }} opiniones)</span>
+        </button>
+
+        @if (discountPercent(product)) {
+          <span class="oferta-chip">Oferta: -{{ discountPercent(product) }}%</span>
+        }
+        <div class="precio">${{ product.precio }}</div>
+        @if (product.precio_original && product.precio_original > product.precio) {
+          <div class="precio-original">Antes ${{ product.precio_original }} · Ahorras ${{ product.precio_original - product.precio }}</div>
+        }
+        <div class="envio">✓ Envío gratis a todo México</div>
+        <div class="stock" [class.agotado]="product.stock === 0">
+          @if (product.stock > 0) {
+            {{ product.stock }} disponibles
+          } @else {
+            Agotado
+          }
+        </div>
+
+        @if (seller(); as vendedor) {
+          <div class="vendedor">
+            @if (vendedor.picture_url) {
+              <img [src]="vendedor.picture_url" [alt]="vendedor.name" />
+            } @else {
+              <div class="avatar-fallback">{{ vendedor.name.charAt(0) }}</div>
+            }
+            <div>
+              <span class="vendedor-label">Vendido por</span>
+              <strong>{{ vendedor.name }}</strong>
+            </div>
+            <span class="vendedor-badge">Vendedor verificado</span>
+          </div>
+        }
+
+        <div class="descripcion">
+          <h3>Descripción</h3>
+          <p>{{ product.descripcion || 'Este producto aún no tiene descripción.' }}</p>
+        </div>
+
+        @if (product.stock > 0) {
+          <div class="cantidad">
+            <span>Cantidad</span>
+            <div class="selector">
+              <button (click)="decreaseQuantity()" [disabled]="quantity() <= 1">−</button>
+              <span>{{ quantity() }}</span>
+              <button (click)="increaseQuantity()" [disabled]="quantity() >= product.stock">+</button>
+            </div>
+            <small>Máximo {{ product.stock }}</small>
+          </div>
+
+          <div class="acciones">
+            <button class="btn-carrito" (click)="addToCart()">Agregar al carrito</button>
+            <button class="btn-comprar" (click)="buyNow()">Comprar ahora</button>
+          </div>
+        } @else {
+          <div class="sin-stock">Producto agotado</div>
+        }
+
+        <div class="acciones-secundarias">
+          <button class="btn-secundario" [class.activo]="favorites.isFavorite(product.id)" (click)="toggleFavorite()">
+            {{ favorites.isFavorite(product.id) ? '♥ Guardado en favoritos' : '♡ Guardar en favoritos' }}
+          </button>
+          <button class="btn-secundario" (click)="toggleShare()">↗ Compartir</button>
+        </div>
+
+        @if (shareOpen()) {
+          <div class="panel-compartir">
+            <p>Comparte este producto con quien quieras</p>
+            <div class="opciones-compartir">
+              <a [href]="whatsappUrl()" target="_blank" rel="noopener">WhatsApp</a>
+              <a [href]="telegramUrl()" target="_blank" rel="noopener">Telegram</a>
+              <a [href]="gmailUrl()" target="_blank" rel="noopener">Gmail</a>
+              <a [href]="facebookUrl()" target="_blank" rel="noopener">Facebook</a>
+              <a [href]="twitterUrl()" target="_blank" rel="noopener">X / Twitter</a>
+              <button type="button" (click)="systemShare()">TikTok y más apps</button>
+              <button type="button" (click)="copyLink()">Copiar enlace</button>
+            </div>
+            @if (shareMessage()) { <small>{{ shareMessage() }}</small> }
+          </div>
+        }
+
+        <div class="garantias">
+          <span>↩ Devoluciones fáciles</span>
+          <span>🔒 Pago seguro</span>
+          <span>📦 Entrega en 3-5 días</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="opiniones">
+      <div class="seccion-titulo">
+        <h2>Opiniones de clientes</h2>
+        <div class="promedio">
+          <strong>{{ averageRating() || '—' }}</strong>
+          <span>de 5</span>
+          <span class="total-opiniones">{{ ratingCount() }} opiniones</span>
+        </div>
+      </div>
+
+      @if (canReview()) {
+        <form class="form-opinion" (ngSubmit)="submitReview()">
+          <h3>¿Qué te pareció?</h3>
+          <div class="selector-estrellas">
+            @for (n of starNumbers(5); track n) {
+              <button
+                type="button"
+                [class.selected]="n <= userRating()"
+                (click)="userRating.set(n)"
+                [attr.aria-label]="'Calificar con ' + n + ' estrellas'"
+              >★</button>
+            }
+            <span>{{ userRating() ? userRating() + ' de 5' : 'Selecciona' }}</span>
+          </div>
+          <textarea
+            name="comentario"
+            rows="3"
+            placeholder="Cuéntanos tu experiencia con este producto..."
+            [(ngModel)]="userComment"
+          ></textarea>
+          <button type="submit" class="btn-opinar" [disabled]="savingReview()">
+            {{ savingReview() ? 'Guardando...' : 'Publicar opinión' }}
+          </button>
+          @if (reviewMessage()) {
+            <p class="mensaje-opinion">{{ reviewMessage() }}</p>
+          }
+        </form>
+      } @else {
+        <div class="invitar-login">
+          <p>Inicia sesión para opinar con estrellas y compartir tu experiencia.</p>
+          <button class="btn-opinar" (click)="goToLogin()">Iniciar sesión</button>
+        </div>
+      }
+
+      @if (reviews().length) {
+        <div class="lista-opiniones">
+          @for (review of reviews(); track review.id) {
+            <article class="opinion">
+              <div class="opinion-cabecera">
+                <div class="opinion-usuario">
+                  <div class="avatar-chico">{{ review.user_name.charAt(0) }}</div>
+                  <div>
+                    <strong>{{ review.user_name }}</strong>
+                    <span>{{ review.created_at | date:'mediumDate' }}</span>
+                  </div>
+                </div>
+                <div class="opinion-derecha">
+                  <span class="estrellas">
+                    @for (n of starNumbers(5); track n) {
+                      <span class="estrella" [class.llena]="n <= review.rating">★</span>
+                    }
+                  </span>
+                  @if (isAdmin()) {
+                    <button class="btn-borrar-opinion" (click)="deleteReview(review)">Eliminar</button>
+                  }
+                </div>
+              </div>
+              <p>{{ review.comment }}</p>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="sin-opiniones">Todavía no hay opiniones. ¡Sé el primero!</p>
+      }
+    </section>
+
+    @if (similar().length) {
+      <section class="similares">
+        <div class="seccion-titulo">
+          <h2>Productos parecidos</h2>
+          <button (click)="router.navigate(['/inicio'])">Ver todos</button>
+        </div>
+        <div class="grid-similares">
+          @for (item of similar(); track item.id) {
+            <article class="tarjeta-similar" (click)="openProduct(item)">
+              <div class="foto-similar" [style.background-image]="'url(' + (galleryImages(item)[0] || '') + ')'"></div>
+              <div class="info-similar">
+                <strong>{{ item.nombre }}</strong>
+                <span>${{ item.precio }}</span>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

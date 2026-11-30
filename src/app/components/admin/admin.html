@@ -1,61 +1,31 @@
 <div class="admin-container">
-  <div class="admin-header">
-    <h1>Panel de Administración</h1>
-  </div>
+  <div class="admin-header"><h1>Panel de Administración</h1></div>
 
   <nav class="admin-nav">
     <button [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')">📦 Productos</button>
-    <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')">💰 Ventas</button>
+    <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')">💰 Ventas / Pedidos</button>
     <button [class.active]="activeTab() === 'usuarios'" (click)="activeTab.set('usuarios')">👥 Usuarios</button>
+    <button [class.active]="activeTab() === 'chat'" (click)="activeTab.set('chat')">💬 Soporte</button>
   </nav>
 
   @if (activeTab() === 'products') {
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Productos</div>
-        <div class="stat-value">{{ productos().length }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">En Stock</div>
-        <div class="stat-value">{{ getTotalStock() }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Valor Inventario</div>
-        <div class="stat-value">${{ getInventoryValue() }}</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">Total Productos</div><div class="stat-value">{{ productos().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">En Stock</div><div class="stat-value">{{ getTotalStock() }}</div></div>
+      <div class="stat-card"><div class="stat-label">Valor Inventario</div><div class="stat-value">${{ getInventoryValue() }}</div></div>
     </div>
-
-    <div class="section-title">
-      <h2>Gestión de Productos</h2>
-      <button class="btn-add" (click)="openAddProduct()">+ Nuevo Producto</button>
-    </div>
-
+    <div class="section-title"><h2>Gestión de Productos</h2><button class="btn-add" (click)="openAddProduct()">+ Nuevo Producto</button></div>
     <div class="products-grid">
       @for (product of productos(); track product.id) {
         <div class="product-card">
           <div class="product-image" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
             <span class="admin-categoria">{{ categoryOf(product) }}</span>
-            @if (galleryImages(product).length > 1) {
-              <span class="admin-fotos">{{ galleryImages(product).length }} fotos</span>
-            }
+            @if (galleryImages(product).length > 1) { <span class="admin-fotos">{{ galleryImages(product).length }} fotos</span> }
           </div>
-          <div class="product-info">
-            <h3>{{ product.nombre }}</h3>
-            <div class="price">${{ product.precio }}</div>
-            <div class="stock">Stock: {{ product.stock }}</div>
-          </div>
-          <div class="product-actions">
-            <button class="btn-edit" (click)="openEditProduct(product)">Editar</button>
-            <button class="btn-delete" (click)="deleteProduct(product)">Eliminar</button>
-          </div>
+          <div class="product-info"><h3>{{ product.nombre }}</h3><div class="price">${{ product.precio }}</div><div class="stock">Stock: {{ product.stock }}</div></div>
+          <div class="product-actions"><button class="btn-edit" (click)="openEditProduct(product)">Editar</button><button class="btn-delete" (click)="deleteProduct(product)">Eliminar</button></div>
         </div>
-      } @empty {
-        <div class="empty-state">
-          <h3>No hay productos</h3>
-          <p>Agrega tu primer producto para comenzar a vender</p>
-          <button class="btn-add" (click)="openAddProduct()">+ Agregar Producto</button>
-        </div>
-      }
+      } @empty { <div class="empty-state"><h3>No hay productos</h3><button class="btn-add" (click)="openAddProduct()">+ Agregar Producto</button></div> }
     </div>
 
     @if (showModal()) {
@@ -63,76 +33,25 @@
         <div class="modal-content" (click)="$event.stopPropagation()">
           <button class="modal-close" (click)="closeModal()">✕</button>
           <h2>{{ isEditing() ? 'Editar' : 'Nuevo' }} Producto</h2>
-          
           <form (ngSubmit)="saveProduct()" #formRef="ngForm">
-            <div class="form-group">
-              <label>Nombre</label>
-              <input type="text" [(ngModel)]="productForm.nombre" name="nombre" required>
-            </div>
-            
-            <div class="form-group">
-              <label>Descripción</label>
-              <textarea [(ngModel)]="productForm.descripcion" name="descripcion" rows="3"></textarea>
-            </div>
-
-            <div class="form-group">
-              <label>Categoría</label>
-              <select [(ngModel)]="productForm.categoria" name="categoria" required>
-                @for (categoria of categorias; track categoria) {
-                  <option [value]="categoria">{{ categoria }}</option>
-                }
-              </select>
-            </div>
-
+            <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="productForm.nombre" name="nombre" required></div>
+            <div class="form-group"><label>Descripción</label><textarea [(ngModel)]="productForm.descripcion" name="descripcion" rows="3"></textarea></div>
+            <div class="form-group"><label>Categoría</label><select [(ngModel)]="productForm.categoria" name="categoria" required>@for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }</select></div>
             <div class="form-row">
-              <div class="form-group">
-                <label>Precio ($)</label>
-                <input type="number" [(ngModel)]="productForm.precio" name="precio" min="0" step="0.01" required>
-              </div>
-              
-              <div class="form-group">
-                <label>Stock</label>
-                <input type="number" [(ngModel)]="productForm.stock" name="stock" min="0" required>
-              </div>
+              <div class="form-group"><label>Precio ($)</label><input type="number" [(ngModel)]="productForm.precio" name="precio" min="0" step="0.01" required></div>
+              <div class="form-group"><label>Stock</label><input type="number" [(ngModel)]="productForm.stock" name="stock" min="0" required></div>
             </div>
-            
             <div class="form-group">
               <label>Imágenes del producto</label>
               <input type="file" accept="image/*" multiple (change)="onFilesSelected($event)">
-              <span class="form-hint">Puedes seleccionar varias imágenes de tu equipo.</span>
-
-              @if (uploading()) {
-                <span class="form-hint">Subiendo imágenes...</span>
-              }
-              @if (uploadError()) {
-                <span class="form-hint error">{{ uploadError() }}</span>
-              }
-
+              @if (uploading()) { <span class="form-hint">Subiendo imágenes...</span> }
+              @if (uploadError()) { <span class="form-hint error">{{ uploadError() }}</span> }
               <div class="image-list">
-                @for (imagen of productForm.imagenes || []; track $index) {
-                  <div class="image-item">
-                    <img [src]="imagen" alt="Imagen del producto">
-                    <button type="button" class="remove-image" (click)="removeImage($index)">✕</button>
-                  </div>
-                }
-                @for (preview of previews(); track $index) {
-                  <div class="image-item">
-                    <img [src]="preview" alt="Vista previa">
-                    <button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)">✕</button>
-                  </div>
-                }
+                @for (imagen of productForm.imagenes || []; track $index) { <div class="image-item"><img [src]="imagen"><button type="button" class="remove-image" (click)="removeImage($index)">✕</button></div> }
+                @for (preview of previews(); track $index) { <div class="image-item"><img [src]="preview"><button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)">✕</button></div> }
               </div>
             </div>
-
-            <div class="form-group">
-              <label>URL de imagen (opcional)</label>
-              <input type="text" [(ngModel)]="productForm.imagen_url" name="imagen_url" placeholder="/uploads/producto.jpg">
-            </div>
-
-            <div class="form-actions">
-              <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
-              <button type="submit" class="btn-save" [disabled]="!formRef.form.valid || uploading()">Guardar</button>
-            </div>
+            <div class="form-actions"><button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button><button type="submit" class="btn-save" [disabled]="!formRef.form.valid || uploading()">Guardar</button></div>
           </form>
         </div>
       </div>
@@ -141,95 +60,49 @@
 
   @if (activeTab() === 'ventas') {
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Ventas</div>
-        <div class="stat-value">{{ ventas().length }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Ingresos Totales</div>
-        <div class="stat-value">${{ getTotalVentas() }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Este Mes</div>
-        <div class="stat-value">${{ getMonthlyVentas() }}</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">Pedidos</div><div class="stat-value">{{ orders().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Ventas (items)</div><div class="stat-value">{{ ventas().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Ingresos Totales</div><div class="stat-value">${{ getTotalVentas() }}</div></div>
+      <div class="stat-card"><div class="stat-label">Este Mes</div><div class="stat-value">${{ getMonthlyVentas() }}</div></div>
     </div>
 
-    <div class="ventas-table">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio Unit.</th>
-            <th>Total</th>
-            <th>Fecha</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (venta of ventas(); track venta.id) {
-            <tr>
-              <td>{{ venta.id.slice(-8) }}</td>
-              <td>{{ venta.producto_nombre }}</td>
-              <td>{{ venta.cantidad }}</td>
-              <td>${{ venta.precio_unitario }}</td>
-              <td class="total">${{ venta.total }}</td>
-              <td>{{ venta.fecha | date:'short' }}</td>
-              <td><span class="badge completed">Completada</span></td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 40px;">No hay ventas registradas</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <h3 class="subhead">Pedidos</h3>
+    <div class="ventas-table"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Items</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+      @for (order of orders(); track order.id) {
+        <tr>
+          <td>{{ order.order_number }}</td><td>{{ order.created_at | date:'short' }}</td><td>{{ order.items.length }}</td><td class="total">${{ order.total }}</td><td>{{ order.payment_method || 'PENDIENTE' }}</td>
+          <td><span class="badge" [class]="order.status.toLowerCase()">{{ order.status }}</span></td>
+          <td>
+            <select [ngModel]="order.status" (ngModelChange)="updateOrderStatus(order, $event)" [disabled]="statusSaving()===order.id">
+              <option value="PENDIENTE">PENDIENTE</option><option value="PAGADO">PAGADO</option><option value="ENVIADO">ENVIADO</option><option value="ENTREGADO">ENTREGADO</option><option value="CANCELADO">CANCELADO</option>
+            </select>
+          </td>
+        </tr>
+      } @empty { <tr><td colspan="7" style="text-align:center;padding:30px;">No hay pedidos</td></tr> }
+    </tbody></table></div>
+
+    <h3 class="subhead">Detalle de ventas</h3>
+    <div class="ventas-table"><table><thead><tr><th>ID</th><th>Folio</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
+      @for (venta of ventas(); track venta.id) {
+        <tr><td>{{ venta.id.slice(-8) }}</td><td>{{ venta.order_number || '-' }}</td><td>{{ venta.producto_nombre }}</td><td>{{ venta.cantidad }}</td><td class="total">${{ venta.total }}</td><td>{{ venta.fecha | date:'short' }}</td><td><span class="badge" [class]="(venta.status||'PENDIENTE').toLowerCase()">{{ venta.status || 'PENDIENTE' }}</span></td></tr>
+      } @empty { <tr><td colspan="7" style="text-align:center;padding:30px;">No hay ventas registradas</td></tr> }
+    </tbody></table></div>
   }
 
   @if (activeTab() === 'usuarios') {
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Usuarios</div>
-        <div class="stat-value">{{ usuarios().length }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Administradores</div>
-        <div class="stat-value">{{ getUsuariosByRole('ADMIN') }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Vendedores</div>
-        <div class="stat-value">{{ getUsuariosByRole('VENDEDOR') }}</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">Total Usuarios</div><div class="stat-value">{{ usuarios().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Administradores</div><div class="stat-value">{{ getUsuariosByRole('ADMIN') }}</div></div>
+      <div class="stat-card"><div class="stat-label">Vendedores</div><div class="stat-value">{{ getUsuariosByRole('VENDEDOR') }}</div></div>
     </div>
+    <div class="usuarios-table"><table><thead><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Registro</th></tr></thead><tbody>
+      @for (usuario of usuarios(); track usuario.id) { <tr><td>{{ usuario.email }}</td><td>{{ usuario.name }}</td><td><span class="role-badge" [class]="'role-' + usuario.role.toLowerCase()">{{ usuario.role }}</span></td><td>{{ usuario.created_at ? (usuario.created_at | date:'short') : 'N/A' }}</td></tr> }
+      @empty { <tr><td colspan="4" style="text-align:center;padding:30px;">No hay usuarios registrados</td></tr> }
+    </tbody></table></div>
+  }
 
-    <div class="usuarios-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Nombre</th>
-            <th>Rol</th>
-            <th>Registro</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (usuario of usuarios(); track usuario.id) {
-            <tr>
-              <td>{{ usuario.email }}</td>
-              <td>{{ usuario.name }}</td>
-              <td><span class="role-badge" [class]="'role-' + usuario.role.toLowerCase()">{{ usuario.role }}</span></td>
-              <td>{{ usuario.created_at ? (usuario.created_at | date:'short') : 'N/A' }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="4" style="text-align: center; padding: 40px;">No hay usuarios registrados</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+  @if (activeTab() === 'chat') {
+    <div class="section-title"><h2>Soporte / Conversaciones</h2></div>
+    <app-chat-panel></app-chat-panel>
   }
 </div>

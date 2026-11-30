@@ -1,0 +1,39 @@
+<footer class="site-footer">
+  <button class="back-to-top" (click)="backToTop()">Volver arriba</button>
+
+  <div class="footer-main">
+    <div class="footer-col">
+      <h4>Conócenos</h4>
+      <button (click)="go('inicio')">Inicio</button>
+      <button (click)="go('ayuda')">Centro de ayuda</button>
+      <button (click)="go('perfil')">Mi cuenta</button>
+    </div>
+
+    <div class="footer-col">
+      <h4>Compra</h4>
+      <button (click)="go('inicio')">Artesanías</button>
+      <button (click)="go('inicio')">Ofertas</button>
+      <button (click)="go('carrito')">Mi carrito</button>
+    </div>
+
+    <div class="footer-col">
+      <h4>Vende</h4>
+      <button (click)="go('venta')">Vender en Huasteca</button>
+      <button (click)="go('vender')">Mis productos</button>
+      <button (click)="go('ayuda')">Ayuda al vendedor</button>
+    </div>
+
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <span>Términos de uso</span>
+      <span>Privacidad</span>
+      <span>© 2026 Huasteca</span>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-logo" (click)="go('inicio')">huasteca</div>
+    <span class="footer-credito">Hecho por 4 chamacos con internet</span>
+    <span class="footer-derechos">Todos los derechos reservados</span>
+  </div>
+</footer>

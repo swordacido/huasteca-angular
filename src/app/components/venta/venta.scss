@@ -1,11 +1,111 @@
+.venta-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
 .venta-hero {
   text-align: center;
-  background: var(--cafe-oscuro);
-  color: white;
-  padding: 60px 20px;
-  border-radius: 15px;
+  background: linear-gradient(135deg, #4a3826 0%, #241c15 100%);
+  color: #fff;
+  padding: 52px 24px;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(36, 28, 21, 0.18);
 
-  h1 {
-    margin-top: 0;
+  h1 { margin: 0 0 10px; font-size: 2.1rem; }
+  p { margin: 0 auto 8px; max-width: 620px; opacity: 0.9; }
+  .venta-dato strong { color: #ffcb8a; }
+
+  .venta-hero-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+
+    .btn-carrito { width: auto; min-width: 230px; margin: 0; }
+    .btn-secundario { margin: 0; }
   }
+}
+
+.venta-section {
+  background: var(--blanco);
+  border: 1px solid rgba(68, 63, 59, 0.1);
+  border-radius: 14px;
+  padding: 26px;
+
+  h2 { margin: 0 0 18px; font-size: 1.3rem; color: var(--cafe-oscuro); }
+}
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.benefit-card {
+  background: var(--fondo);
+  border-radius: 12px;
+  padding: 20px;
+
+  .benefit-icon { font-size: 1.8rem; }
+  h3 { margin: 10px 0 6px; font-size: 1.05rem; }
+  p { margin: 0; font-size: 0.9rem; opacity: 0.85; line-height: 1.5; }
+}
+
+.steps { display: flex; flex-direction: column; gap: 14px; }
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+
+  > span {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--dorado);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  h3 { margin: 0 0 4px; font-size: 1rem; }
+  p { margin: 0; font-size: 0.9rem; opacity: 0.85; }
+}
+
+.checklist {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px 24px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.venta-cta {
+  text-align: center;
+  border: 2px dashed var(--dorado);
+  border-radius: 14px;
+  padding: 32px 20px;
+
+  h2 { margin: 0 0 8px; }
+  p { margin: 0 0 18px; opacity: 0.8; }
+  .btn-carrito { width: auto; min-width: 240px; margin: 0; }
+}
+
+:host-context([data-theme='dark']) {
+  .venta-section, .benefit-card { background: #2b241d; }
+}
+
+@media (max-width: 600px) {
+  .venta-page { padding: 18px 12px 40px; }
+  .venta-hero { padding: 36px 18px; h1 { font-size: 1.6rem; } }
+  .venta-section { padding: 20px 16px; }
 }

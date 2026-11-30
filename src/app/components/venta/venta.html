@@ -1,5 +1,59 @@
-<div class="venta-hero">
-  <h1>Lleva tu arte a todo México</h1>
-  <p>Únete a la comunidad de artesanos de la Huasteca.</p>
-  <button class="btn-carrito" style="max-width: 250px; margin: 20px auto;" (click)="startSelling()">Registrar mi tienda</button>
+<div class="venta-page">
+  <section class="venta-hero">
+    <h1>Lleva tu arte a todo México</h1>
+    <p>Únete a la comunidad de artesanos de la Huasteca y muestra tus piezas a clientes de todo el país.</p>
+    @if (totalProductos() > 0) {
+      <p class="venta-dato">Ya hay <strong>{{ totalProductos() }}</strong> artesanías publicadas en la tienda.</p>
+    }
+    <div class="venta-hero-actions">
+      <button class="btn-carrito" (click)="startSelling()">Registrar mi tienda</button>
+      <button class="btn-secundario" (click)="goToAyuda()">Necesito ayuda</button>
+    </div>
+  </section>
+
+  <section class="venta-section">
+    <h2>¿Por qué vender con nosotros?</h2>
+    <div class="benefit-grid">
+      <article class="benefit-card">
+        <span class="benefit-icon">🧑‍🎨</span>
+        <h3>Tu talento, visible</h3>
+        <p>Publica fotografías, descripción, precio y existencias de cada artesanía en tu propio catálogo.</p>
+      </article>
+      <article class="benefit-card">
+        <span class="benefit-icon">📦</span>
+        <h3>Pedidos en un solo lugar</h3>
+        <p>Consulta tus ventas, controla el inventario y atiende los pedidos desde tu panel de vendedor.</p>
+      </article>
+      <article class="benefit-card">
+        <span class="benefit-icon">💬</span>
+        <h3>Soporte cercano</h3>
+        <p>Envía tus dudas desde la sección de Ayuda y nuestro equipo te responde en el propio chat.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="venta-section">
+    <h2>Cómo empezar</h2>
+    <div class="steps">
+      <div class="step"><span>1</span><div><h3>Crea tu cuenta</h3><p>Inicia sesión con tu cuenta de Google. Sin contraseñas ni formularios largos.</p></div></div>
+      <div class="step"><span>2</span><div><h3>Publica tus productos</h3><p>Agrega nombre, precio, categoría, existencias e imágenes desde la opción Vender.</p></div></div>
+      <div class="step"><span>3</span><div><h3>Recibe pedidos</h3><p>Revisa tus ventas y mantén tu inventario al día desde el panel de vendedor.</p></div></div>
+    </div>
+  </section>
+
+  <section class="venta-section">
+    <h2>Lo que necesitas para empezar</h2>
+    <ul class="checklist">
+      <li>Una cuenta de Google para identificarte.</li>
+      <li>Fotos claras de tus artesanías (máximo 5 MB por imagen).</li>
+      <li>Precio y existencias de cada producto.</li>
+      <li>Una forma de entregar tus pedidos a tus compradores.</li>
+    </ul>
+  </section>
+
+  <section class="venta-cta">
+    <h2>¿Listo para mostrar tu trabajo?</h2>
+    <p>Crear tu tienda es gratis y solo toma unos minutos.</p>
+    <button class="btn-carrito" (click)="startSelling()">Comenzar a vender</button>
+  </section>
 </div>

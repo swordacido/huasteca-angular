@@ -3,13 +3,14 @@ import { Header } from './components/header/header';
 import { Sidebar } from './components/sidebar/sidebar';
 import { NavSub } from './components/nav-sub/nav-sub';
 import { Modal } from './components/modal/modal';
+import { Footer } from './components/footer/footer';
 import { AppStateService } from './services/app-state';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [Header, Sidebar, NavSub, Modal, RouterOutlet],
+  imports: [Header, Sidebar, NavSub, Modal, Footer, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
