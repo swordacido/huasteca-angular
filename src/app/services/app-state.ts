@@ -68,7 +68,7 @@ export class AppStateService {
   }
 
   openModal(message: string) {
-    this.modalTitle.set('Información');
+    this.modalTitle.set('Listo');
     this.modalMessage.set(message);
     this.modalPrice.set(null);
     this.modalOpen.set(true);

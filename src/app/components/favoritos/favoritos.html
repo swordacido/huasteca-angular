@@ -2,7 +2,7 @@
   <div class="favoritos-header">
     <div>
       <h1>Mis favoritos</h1>
-      <p>Productos que guardaste para ver después.</p>
+      <p>Productos que guardaste para ver después. Haz doble clic en el corazón para quitarlos.</p>
     </div>
     @if (favoriteProducts().length) {
       <button class="btn-vaciar" (click)="favorites.clear()">Vaciar lista</button>
@@ -16,7 +16,7 @@
       @for (product of favoriteProducts(); track product.id) {
         <article class="tarjeta-favorito">
           <div class="foto" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
-            <button class="btn-quitar" (click)="remove(product.id)" aria-label="Quitar de favoritos">♥</button>
+            <button class="btn-quitar" [class.revelado]="isRevealed(product.id)" (click)="onHeartClick(product.id, $event)" (dblclick)="revealHeart(product.id, $event)" [attr.aria-label]="isRevealed(product.id) ? 'Quitar de favoritos' : 'Corazón oculto, haz doble clic para mostrarlo'">♥</button>
           </div>
           <div class="info" (click)="openProduct(product)">
             <strong>{{ product.nombre }}</strong>

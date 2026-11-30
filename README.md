@@ -27,7 +27,7 @@ npm run build
 - **Categorías** desde el menú «Todo»: ofertas, electrodomésticos, artesanías, ropa y más.
 - **Ofertas** con precio anterior, porcentaje de descuento y ahorro calculado.
 - **Imágenes** de producto y navegación al detalle con doble clic o clic en el botón correspondiente.
-- **Diseño responsive** para escritorio, tablet y móvil.
+- **Diseño responsive** inspirado en Amazon: encabezado compacto, buscador a todo ancho, navegación horizontal y tarjetas separadas en tablet y móvil.
 
 ### Detalle de producto
 
@@ -43,6 +43,7 @@ npm run build
 - Página `/favoritos` con los productos guardados.
 - Corazón en cada tarjeta y en el detalle para agregar o quitar artículos.
 - Lista persistente en `localStorage` con opción de vaciar la lista.
+- El corazón de cada tarjeta permanece transparente; haz doble clic para mostrarlo y un clic después para quitar el producto.
 
 ### Carrito y compra
 
@@ -51,6 +52,7 @@ npm run build
 - Métodos visibles: pago por coordinar, contra entrega, OXXO, tienda cercana y banco en ventanilla.
 - Tarjeta de crédito o débito aparece como «Próximamente».
 - Las opciones de sucursal son demostrativas: el pedido queda pendiente hasta confirmar el pago. No hay pasarela de pago real integrada.
+- La confirmación al agregar al carrito aparece como notificación no bloqueante, así que puedes seguir usando compartir y el carrito.
 
 ### Ubicación y cuenta
 

@@ -3,15 +3,18 @@
   color: white;
   padding: 8px 20px;
   display: flex;
-  gap: 20px;
+  gap: 8px;
   font-size: 14px;
 
   span {
     cursor: pointer;
     font-weight: normal;
+    padding: 5px 10px;
+    border-radius: 999px;
 
     &:hover {
-      text-decoration: underline;
+      text-decoration: none;
+      background: rgba(212, 163, 115, 0.22);
     }
   }
 }

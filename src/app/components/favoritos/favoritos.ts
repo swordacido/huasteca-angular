@@ -19,6 +19,7 @@ export class Favoritos implements OnInit {
 
   products = signal<Product[]>([]);
   loading = signal(true);
+  revealed = signal<Set<string>>(new Set());
   galleryImages = galleryImages;
 
   favoriteProducts = computed(() => {
@@ -41,7 +42,26 @@ export class Favoritos implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  isRevealed(id: string): boolean {
+    return this.revealed().has(id);
+  }
+
+  revealHeart(id: string, event: Event) {
+    event.stopPropagation();
+    this.revealed.update(ids => new Set(ids).add(id));
+  }
+
+  onHeartClick(id: string, event: Event) {
+    event.stopPropagation();
+    if (this.isRevealed(id)) this.remove(id);
+  }
+
   remove(id: string) {
     this.favorites.remove(id);
+    this.revealed.update(ids => {
+      const next = new Set(ids);
+      next.delete(id);
+      return next;
+    });
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, Input, Output, EventEmitter } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { AppStateService } from '../../services/app-state';
 
 @Component({
@@ -7,20 +7,26 @@ import { AppStateService } from '../../services/app-state';
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
 })
-export class Modal {
+export class Modal implements OnChanges, OnDestroy {
   private state = inject(AppStateService);
+  private timer?: ReturnType<typeof setTimeout>;
+
   @Input() isOpen = false;
   @Input() title = '';
   @Input() message = '';
   @Input() price: number | null = null;
-  @Output() cartAdded = new EventEmitter<void>();
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (!changes['isOpen']) return;
+    if (this.timer) clearTimeout(this.timer);
+    if (this.isOpen) this.timer = setTimeout(() => this.close(), 4500);
+  }
+
+  ngOnDestroy() {
+    if (this.timer) clearTimeout(this.timer);
+  }
 
   close() {
     this.state.closeModal();
-  }
-
-  addToCart() {
-    this.cartAdded.emit();
-    this.state.openModal(`✓ ${this.title} agregado al carrito`);
   }
 }
