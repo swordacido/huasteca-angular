@@ -19,6 +19,17 @@ npm test
 npm run build
 ```
 
+## Inicio rápido en Windows
+
+### Scripts disponibles
+
+- **`start.bat`**: instala las dependencias con `npm install` si falta `node_modules`, inicia Angular con `npm start -- --host localhost --port 4200` y abre `http://localhost:4200` en el navegador cuando el servidor responda. Es el que se usa a diario.
+- **`instalar-e-iniciar.bat`**: pensado para una PC Windows nueva. Comprueba si existe `winget`, instala Node.js LTS (`OpenJS.NodeJS.LTS`) si falta, agrega `C:\Program Files\nodejs` al `PATH` de esa ventana y luego llama a `start.bat`.
+
+Los dos archivos `.bat` se ubican solos en la carpeta del proyecto (`%~dp0`), así que funcionan sin importar desde dónde se abran ni en qué unidad esté el proyecto. La dirección no cambia: la aplicación sigue en `http://localhost:4200/`.
+
+`winget` es el gestor de paquetes de Windows 10/11; necesita conexión a internet y, en algunos casos, permisos de administrador. Instala un LTS de Node.js (22 o superior, compatible con Angular 21); si necesitas exactamente `v22.23.2`, usa `.nvmrc` con nvm. Para que catálogo, compras, sesión y soporte funcionen, el backend debe estar activo en `http://localhost:8080` (ejecuta `start.bat` o `instalar-e-iniciar.bat` en `Backend`). Para detener Angular, cierra la ventana o pulsa `Ctrl+C`.
+
 ## Opciones de la tienda
 
 ### Catálogo e inicio
