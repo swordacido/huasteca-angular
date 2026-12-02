@@ -118,6 +118,31 @@ export class ApiService {
     return this.http.get<{ users: User[] } & Partial<Paginated<User>>>(`${this.API_URL}/admin/users`, { params: this.params(opts) });
   }
 
+  updateUserRole(id: string, role: string): Observable<any> {
+    return this.http.patch(`${this.API_URL}/admin/users/${id}/role`, { role });
+  }
+  banUser(id: string, payload: { type: 'TEMPORAL'|'PERMANENTE'; reason?: string; days?: number }): Observable<any> {
+    return this.http.post(`${this.API_URL}/admin/users/${id}/ban`, payload);
+  }
+  unbanUser(id: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/admin/users/${id}/unban`, {});
+  }
+  deleteUser(id: string): Observable<any> {
+    return this.http.delete(`${this.API_URL}/admin/users/${id}`);
+  }
+  createSellerApplication(payload: any): Observable<any> {
+    return this.http.post(`${this.API_URL}/seller-applications`, payload);
+  }
+  getMySellerApplications(): Observable<any> {
+    return this.http.get(`${this.API_URL}/seller-applications/mine`);
+  }
+  getSellerApplications(status?: string): Observable<any> {
+    return this.http.get(`${this.API_URL}/admin/seller-applications`, { params: this.params({ status }) });
+  }
+  reviewSellerApplication(id: string, approve: boolean, comment: string): Observable<any> {
+    return this.http.patch(`${this.API_URL}/admin/seller-applications/${id}/review`, { approve, comment });
+  }
+
   // Chat - conversations
   getConversations(opts: { page?: number; limit?: number } = {}): Observable<{ conversations: Conversation[] } & Partial<Paginated<Conversation>>> {
     return this.http.get<{ conversations: Conversation[] } & Partial<Paginated<Conversation>>>(`${this.API_URL}/chat/conversations`, { params: this.params(opts) });

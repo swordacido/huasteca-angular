@@ -97,7 +97,6 @@ export class ChatPanel implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.chat.loadConversations(this.isAdmin);
-    if (!this.isAdmin) this.chat.loadConversations();
     this.chat.refreshUnread();
     this.timer = window.setInterval(() => {
       this.chat.refreshUnread();

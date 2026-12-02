@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AppStateService } from '../../services/app-state';
 
@@ -16,15 +16,22 @@ export class Auth implements OnInit {
   auth = inject(AuthService);
   private state = inject(AppStateService);
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
 
-  isLogin = signal(true);
-  googleToken = '';
+  mode = signal<'login' | 'register'>('login');
+  email = signal('');
+  password = signal('');
+  name = signal('');
   error = signal('');
+  info = signal('');
   loading = signal(false);
+  twoFaCode = signal('');
+  recoveryCode = signal('');
+  useRecovery = signal(false);
 
   ngOnInit() {
-    // Google OAuth returns tokens in URL fragment (#), not query params (?)
+    this.route.queryParams.subscribe(p => {
+      if (p['reason'] === 'banned') this.error.set('Tu cuenta está baneada o deshabilitada. Contacta al administrador.');
+    });
     const fragment = window.location.hash.substring(1);
     if (fragment) {
       const params = new URLSearchParams(fragment);
@@ -37,38 +44,67 @@ export class Auth implements OnInit {
     }
   }
 
-  toggleAuth() {
-    this.isLogin.update(v => !v);
-    this.error.set('');
+  setMode(mode: 'login' | 'register') { this.mode.set(mode); this.error.set(''); this.info.set(''); }
+  loginWithGoogle() { this.error.set(''); this.auth.loginWithGoogle(); }
+  navigateToInicio() { this.state.navigateTo('inicio'); }
+  navigateToPerfil() { this.state.navigateTo('perfil'); }
+  logout() { this.auth.logout(true); this.state.navigateTo('login'); }
+  logoutAll() { this.auth.logoutAll(); this.state.navigateTo('login'); }
+
+  submitPasswordAuth() {
+    this.error.set(''); this.info.set('');
+    const email = this.email().trim().toLowerCase();
+    const password = this.password();
+    const name = this.name().trim();
+    if (!email || !password) { this.error.set('Correo y contraseña son requeridos.'); return; }
+    if (this.mode() === 'register' && !name) { this.error.set('El nombre es requerido.'); return; }
+    if (password.length < 8) { this.error.set('La contraseña debe tener al menos 8 caracteres.'); return; }
+    this.loading.set(true);
+    const req = this.mode() === 'login'
+      ? this.auth.login(email, password)
+      : this.auth.register(name, email, password);
+    req.subscribe({
+      next: (res) => {
+        this.loading.set(false);
+        if (res.requires_2fa) { this.info.set('Tu cuenta tiene 2FA activo. Ingresa tu código para continuar.'); return; }
+        if (res.user) this.state.navigateTo('inicio');
+      },
+      error: (err) => {
+        this.loading.set(false);
+        const code = err?.error?.code;
+        if (code === 'account_banned') this.error.set(err?.error?.error || 'Tu cuenta está baneada.');
+        else this.error.set(err?.error?.error || 'No se pudo iniciar sesión.');
+      }
+    });
   }
 
-  loginWithGoogle() {
-    this.auth.loginWithGoogle();
-  }
-
-  navigateToInicio() {
-    this.state.navigateTo('inicio');
-  }
-
-  navigateToPerfil() {
-    this.state.navigateTo('perfil');
-  }
-
-  logout() {
-    this.auth.logout();
-    this.state.navigateTo('login');
+  submit2FA() {
+    const challenge = this.auth.pendingChallenge();
+    if (!challenge) { this.error.set('No hay desafío 2FA activo.'); return; }
+    const code = this.twoFaCode().trim();
+    const recovery = this.recoveryCode().trim();
+    if (!this.useRecovery() && !code) { this.error.set('Ingresa el código de autenticación.'); return; }
+    if (this.useRecovery() && !recovery) { this.error.set('Ingresa un código de recuperación.'); return; }
+    this.loading.set(true); this.error.set('');
+    this.auth.verify2FA(challenge, code, recovery).subscribe({
+      next: (res) => { this.loading.set(false); if (res.user) this.state.navigateTo('inicio'); },
+      error: (err) => { this.loading.set(false); this.error.set(err?.error?.error || 'Código 2FA inválido o expirado.'); }
+    });
   }
 
   private handleGoogleCallback(accessToken: string, state: string) {
-    this.loading.set(true);
+    this.loading.set(true); this.error.set('');
     this.auth.handleGoogleCallback(accessToken, state).subscribe({
-      next: () => {
+      next: (res) => {
         this.loading.set(false);
-        this.state.navigateTo('inicio');
+        if (res.requires_2fa) { this.info.set('Tu cuenta tiene 2FA activo. Ingresa tu código para continuar.'); return; }
+        if (res.user) this.state.navigateTo('inicio');
       },
-      error: (err: any) => {
+      error: (err) => {
         this.loading.set(false);
-        this.error.set('Error en autenticación con Google');
+        const code = err?.error?.code;
+        if (code === 'account_banned') this.error.set(err?.error?.error || 'Tu cuenta está baneada.');
+        else this.error.set(err?.error?.error || 'Error en autenticación con Google.');
       }
     });
   }

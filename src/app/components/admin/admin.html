@@ -5,6 +5,7 @@
     <button [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')">📦 Productos</button>
     <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')">💰 Ventas / Pedidos</button>
     <button [class.active]="activeTab() === 'usuarios'" (click)="activeTab.set('usuarios')">👥 Usuarios</button>
+    <button [class.active]="activeTab() === 'solicitudes'" (click)="activeTab.set('solicitudes')">📝 Solicitudes vendedor</button>
     <button [class.active]="activeTab() === 'chat'" (click)="activeTab.set('chat')">💬 Soporte</button>
   </nav>
 
@@ -95,9 +96,49 @@
       <div class="stat-card"><div class="stat-label">Administradores</div><div class="stat-value">{{ getUsuariosByRole('ADMIN') }}</div></div>
       <div class="stat-card"><div class="stat-label">Vendedores</div><div class="stat-value">{{ getUsuariosByRole('VENDEDOR') }}</div></div>
     </div>
-    <div class="usuarios-table"><table><thead><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Registro</th></tr></thead><tbody>
-      @for (usuario of usuarios(); track usuario.id) { <tr><td>{{ usuario.email }}</td><td>{{ usuario.name }}</td><td><span class="role-badge" [class]="'role-' + usuario.role.toLowerCase()">{{ usuario.role }}</span></td><td>{{ usuario.created_at ? (usuario.created_at | date:'short') : 'N/A' }}</td></tr> }
-      @empty { <tr><td colspan="4" style="text-align:center;padding:30px;">No hay usuarios registrados</td></tr> }
+    <div class="usuarios-table"><table><thead><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      @for (u of usuarios(); track u.id) {
+        <tr>
+          <td>{{ u.email }}</td><td>{{ u.name }}</td>
+          <td>
+            @if (canManageUser(u)) {
+              <select [(ngModel)]="rolePick[u.id]"><option value="CLIENTE">CLIENTE</option><option value="VENDEDOR">VENDEDOR</option><option value="ADMIN">ADMIN</option></select>
+              <button class="btn-edit" (click)="saveRole(u)">Guardar</button>
+            } @else { <span class="role-badge" [class]="'role-' + u.role.toLowerCase()">{{ u.role }}</span> }
+          </td>
+          <td>
+            @if (isBanned(u)) { <span class="badge cancelado">{{ u.ban_type || 'BANEADO' }}</span><div class="muted">{{ u.ban_reason }}</div> }
+            @else { <span class="badge entregado">ACTIVO</span> }
+          </td>
+          <td>
+            @if (canManageUser(u)) {
+              <div class="user-actions">
+                <input type="number" min="1" max="3650" [(ngModel)]="banDays[u.id]" placeholder="Días" style="width:70px">
+                <input type="text" [(ngModel)]="banReason[u.id]" placeholder="Motivo" style="width:140px">
+                <button class="btn-edit" (click)="banUser(u,'TEMPORAL')">Ban temporal</button>
+                <button class="btn-delete" (click)="banUser(u,'PERMANENTE')">Ban permanente</button>
+                @if (isBanned(u)) { <button class="btn-edit" (click)="unbanUser(u)">Desbanear</button> }
+                <button class="btn-delete" (click)="expelUser(u)">Expulsar</button>
+              </div>
+            } @else { <span class="muted">Protegido</span> }
+          </td>
+        </tr>
+      } @empty { <tr><td colspan="5" style="text-align:center;padding:30px;">No hay usuarios registrados</td></tr> }
+    </tbody></table></div>
+  }
+
+  @if (activeTab() === 'solicitudes') {
+    <div class="section-title"><h2>Solicitudes para ser vendedor</h2></div>
+    <div class="usuarios-table"><table><thead><tr><th>Usuario</th><th>Negocio</th><th>Motivo / Productos / Prueba / Manejo</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+      @for (a of sellerApps(); track a.id) {
+        <tr>
+          <td>{{ a.user_name }}<div class="muted">{{ a.user_email }}</div></td>
+          <td>{{ a.business_name }}</td>
+          <td class="solicitud-detalle"><div><b>Por qué:</b> {{ a.reason }}</div><div><b>Tiene:</b> {{ a.products }}</div><div><b>Prueba:</b> {{ a.business_proof }}</div><div><b>Manejo:</b> {{ a.handling }}</div>@if(a.admin_comment){<div class="muted"><b>Admin:</b> {{a.admin_comment}}</div>}</td>
+          <td><span class="badge" [class]="a.status.toLowerCase()">{{ a.status }}</span></td>
+          <td><div class="solicitudes-actions">@if (a.status==='PENDIENTE') { <button class="btn-edit" (click)="reviewApp(a,true)">Aprobar vendedor</button> <button class="btn-delete" (click)="reviewApp(a,false)">Rechazar</button> } @else { <span class="muted">Revisada</span> }</div></td>
+        </tr>
+      } @empty { <tr><td colspan="5" style="text-align:center;padding:30px;">No hay solicitudes</td></tr> }
     </tbody></table></div>
   }
 

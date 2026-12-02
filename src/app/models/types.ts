@@ -74,6 +74,10 @@ export interface User {
   picture_url?: string;
   ubicacion?: string;
   role: 'ADMIN' | 'VENDEDOR' | 'CLIENTE';
+  disabled?: boolean;
+  ban_type?: '' | 'TEMPORAL' | 'PERMANENTE';
+  ban_reason?: string;
+  banned_until?: string;
   created_at?: string;
 }
 
@@ -171,4 +175,20 @@ export interface CarritoItem {
 export interface LoginResponse {
   token: string;
   user: User;
+}
+
+export interface SellerApplication {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  business_name: string;
+  reason: string;
+  products: string;
+  business_proof: string;
+  handling: string;
+  status: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
+  admin_comment?: string;
+  created_at: string;
+  updated_at: string;
 }

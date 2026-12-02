@@ -22,8 +22,12 @@ export class Admin implements OnInit {
   ventas = signal<Venta[]>([]);
   orders = signal<Order[]>([]);
   usuarios = signal<User[]>([]);
+  sellerApps = signal<any[]>([]);
+  banDays: Record<string, number> = {};
+  banReason: Record<string, string> = {};
+  rolePick: Record<string, string> = {};
   loading = signal(true);
-  activeTab = signal<'products' | 'ventas' | 'usuarios' | 'chat'>('products');
+  activeTab = signal<'products' | 'ventas' | 'usuarios' | 'solicitudes' | 'chat'>('products');
 
   showModal = signal(false);
   isEditing = signal(false);
@@ -49,7 +53,8 @@ export class Admin implements OnInit {
     if (this.auth.currentUser()?.role === 'ADMIN') {
       this.api.getVentas({ page: 1, limit: 100 }).subscribe({ next: (res) => this.ventas.set(res.ventas || []), error: () => {} });
       this.api.getAdminOrders({ page: 1, limit: 100 }).subscribe({ next: (res) => this.orders.set(res.orders || []), error: () => {} });
-      this.api.getUsers({ page: 1, limit: 100 }).subscribe({ next: (res) => this.usuarios.set(res.users || []), error: () => {} });
+      this.api.getUsers({ page: 1, limit: 100 }).subscribe({ next: (res) => { this.usuarios.set(res.users || []); for (const u of res.users || []) this.rolePick[u.id]=u.role; }, error: () => {} });
+      this.api.getSellerApplications().subscribe({ next: (res) => this.sellerApps.set(res.applications || []), error: () => {} });
     }
   }
 
@@ -104,4 +109,24 @@ export class Admin implements OnInit {
   getTotalVentas() { return this.ventas().reduce((s, v) => s + v.total, 0); }
   getMonthlyVentas() { const now = new Date(); return this.ventas().filter(v => { const d = new Date(v.fecha); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); }).reduce((s,v)=>s+v.total,0); }
   getUsuariosByRole(role: string) { return this.usuarios().filter(u => u.role === role).length; }
+
+  canManageUser(u: User) { return u.role !== 'ADMIN' && u.id !== this.auth.currentUser()?.id; }
+  isBanned(u: any) { return !!u.disabled || !!u.ban_type; }
+  saveRole(u: User) {
+    const role = this.rolePick[u.id] || u.role;
+    this.api.updateUserRole(u.id, role).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error cambiando rol') });
+  }
+  banUser(u: User, type: 'TEMPORAL'|'PERMANENTE') {
+    if (!confirm(`¿Aplicar baneo ${type.toLowerCase()} a ${u.email}?`)) return;
+    this.api.banUser(u.id, { type, reason: this.banReason[u.id] || '', days: this.banDays[u.id] || 7 }).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error baneando') });
+  }
+  unbanUser(u: User) { this.api.unbanUser(u.id).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error') }); }
+  expelUser(u: User) {
+    if (!confirm(`¿Expulsar/eliminar cuenta de ${u.email}? Esta acción no se puede deshacer.`)) return;
+    this.api.deleteUser(u.id).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error expulsando') });
+  }
+  reviewApp(app: any, approve: boolean) {
+    const comment = prompt(approve ? 'Comentario de aprobación (opcional):' : 'Motivo de rechazo:') || '';
+    this.api.reviewSellerApplication(app.id, approve, comment).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error') });
+  }
 }

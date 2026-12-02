@@ -11,13 +11,13 @@
   </div>
 
   <div class="ubicacion-card">
-    <div class="ubicacion-icon">⌖</div>
+    <div class="ubicacion-icon">📍</div>
     <div class="ubicacion-texto">
       <span>Entregar en</span>
       <strong>{{ usuario()?.ubicacion || 'Agrega tu ubicación para ver lugares cercanos' }}</strong>
-      <small>Configura tu zona de entrega como en una tienda cercana.</small>
+      <small>Selecciona tu dirección en el mapa, arrastra el pin o busca como en Google Maps.</small>
     </div>
-    <button class="btn-ubicacion" (click)="startEdit()">Cambiar ubicación</button>
+    <button class="btn-ubicacion" (click)="openLocationPicker()">{{ usuario()?.ubicacion ? 'Cambiar ubicación' : 'Agregar ubicación' }}</button>
   </div>
 
   <div class="perfil-info">
@@ -31,8 +31,13 @@
         <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="editName"></div>
         <div class="form-group">
           <label>Ubicación / zona de entrega</label>
-          <input type="text" [(ngModel)]="editUbicacion" placeholder="Ej. Ciudad de México, Roma Norte">
-          <small>Ej. colonia, ciudad o estado. Se mostrará en el encabezado.</small>
+          <input id="ubicacion-input" type="text" [(ngModel)]="editUbicacion" placeholder="Busca tu dirección">
+          <div class="map-hint">Busca, haz clic en el mapa o arrastra el pin para fijar tu ubicación de entrega.</div>
+          @if (mapsReady()) {
+            <div #mapEl class="map-picker" style="height:300px;margin-top:10px;border-radius:12px;overflow:hidden;background:#eee"></div>
+          } @else {
+            <div class="map-hint warn">Mapa no activado. Agrega <code>googleMapsKey</code> en <code>environment.ts</code> para usar Google Maps; por ahora puedes escribir la ubicación manualmente.</div>
+          }
         </div>
         <div class="form-group"><label>Foto de Perfil</label>
           <div class="file-upload-area" [class.dragover]="dragging()" (click)="fileInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
@@ -77,6 +82,28 @@
       </div>
     }
   </div>
+
+  @if (canApplySeller()) {
+    <div class="perfil-info">
+      <div class="section-header"><h2>Solicitud para ser vendedor</h2></div>
+      <p class="seller-intro">Completa la solicitud estilo Amazon para vender en la plataforma. Un administrador revisará tu información y solo él podrá aprobar el acceso al panel de vendedor.</p>
+      <div class="edit-form">
+        <div class="form-group"><label>Nombre del negocio</label><input [(ngModel)]="sellerForm.business_name"></div>
+        <div class="form-group"><label>¿Por qué quieres ser vendedor?</label><textarea [(ngModel)]="sellerForm.reason" rows="3"></textarea></div>
+        <div class="form-group"><label>¿Qué tienes / qué productos venderás?</label><textarea [(ngModel)]="sellerForm.products" rows="3"></textarea></div>
+        <div class="form-group"><label>Demostración / prueba de tu negocio</label><textarea [(ngModel)]="sellerForm.business_proof" rows="3" placeholder="Links, descripción, redes, fotos, referencia, etc."></textarea></div>
+        <div class="form-group"><label>¿Cómo manejas tu negocio?</label><textarea [(ngModel)]="sellerForm.handling" rows="3" placeholder="Inventario, envíos, atención, tiempos, etc."></textarea></div>
+        @if (sellerErr()) { <div class="error-msg">{{ sellerErr() }}</div> }
+        @if (sellerMsg()) { <div class="file-name">{{ sellerMsg() }}</div> }
+        <div class="form-actions"><button class="btn-save" (click)="submitSellerApp()">Enviar solicitud</button></div>
+      </div>
+      <div class="orders-list">
+        @for (a of sellerApps(); track a.id) {
+          <div class="seller-app-card"><div class="order-top"><strong>{{ a.business_name }}</strong><span class="seller-status" [class]="a.status.toLowerCase()">{{ a.status }}</span></div><div class="muted">{{ a.created_at | date:'medium' }}</div>@if(a.admin_comment){<div style="margin-top:8px"><b>Comentario admin:</b> {{a.admin_comment}}</div>}</div>
+        }
+      </div>
+    </div>
+  }
 
   <div class="perfil-actions"><button class="btn-logout" (click)="logout()">Cerrar Sesión</button></div>
 </div>

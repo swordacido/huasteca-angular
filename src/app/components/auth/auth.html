@@ -4,7 +4,6 @@
       <div class="auth-card success">
         <h2>✅ Sesión iniciada</h2>
         <p class="auth-subtitle">Tu cuenta de Huasteca está lista para usar.</p>
-
         <div class="user-info">
           @if (auth.currentUser()?.picture_url) {
             <img class="profile-photo" [src]="auth.currentUser()?.picture_url" alt="Foto de perfil" />
@@ -14,40 +13,79 @@
           <div class="profile-summary">
             <strong>{{ auth.currentUser()?.name || 'Usuario' }}</strong>
             <small>{{ auth.currentUser()?.email || '' }}</small>
-            <span class="role-badge" [class]="'role-badge role-' + (auth.currentUser()?.role?.toLowerCase() || 'cliente')">
-              {{ auth.currentUser()?.role || 'CLIENTE' }}
-            </span>
+            <span class="role-badge" [class]="'role-badge role-' + (auth.currentUser()?.role?.toLowerCase() || 'cliente')">{{ auth.currentUser()?.role || 'CLIENTE' }}</span>
           </div>
         </div>
-
         <div class="profile-details">
           <div><span>Correo</span><strong>{{ auth.currentUser()?.email || '—' }}</strong></div>
           <div><span>Rol</span><strong>{{ auth.currentUser()?.role || 'CLIENTE' }}</strong></div>
           <div><span>Miembro desde</span><strong>{{ auth.currentUser()?.created_at | date:'mediumDate' }}</strong></div>
           <div><span>ID de cuenta</span><strong class="mono">{{ auth.currentUser()?.id || '—' }}</strong></div>
         </div>
-
         <div class="actions">
           <button class="btn-primary" (click)="navigateToInicio()">Ir a inicio</button>
           <button class="btn-primary" (click)="navigateToPerfil()">Mi perfil</button>
           <button class="btn-secondary" (click)="logout()">Cerrar sesión</button>
+          <button class="btn-secondary" (click)="logoutAll()">Cerrar todas</button>
         </div>
+      </div>
+    } @else if (auth.pendingChallenge()) {
+      <div class="auth-card">
+        <h2>Verificación en dos pasos</h2>
+        <p class="auth-subtitle">Ingresa el código de tu app autenticadora para completar el inicio de sesión seguro.</p>
+        @if (info()) { <div class="info-message">{{ info() }}</div> }
+        <div class="twofa-box">
+          @if (!useRecovery()) {
+            <label>Código 2FA</label>
+            <input class="twofa-input" [ngModel]="twoFaCode()" (ngModelChange)="twoFaCode.set($event)" placeholder="000000" maxlength="8" inputmode="numeric">
+          } @else {
+            <label>Código de recuperación</label>
+            <input class="twofa-input" [ngModel]="recoveryCode()" (ngModelChange)="recoveryCode.set($event)" placeholder="ABCD-EFGH-IJKL">
+          }
+          <button class="link-btn" type="button" (click)="useRecovery.set(!useRecovery())">{{ useRecovery() ? 'Usar código 2FA' : 'Usar código de recuperación' }}</button>
+          <button class="btn-primary full" (click)="submit2FA()" [disabled]="loading()">{{ loading() ? 'Verificando...' : 'Verificar y entrar' }}</button>
+        </div>
+        @if (error()) { <div class="error-message">{{ error() }}</div> }
       </div>
     } @else {
       <div class="auth-card">
-        <h2>Identifícate o inicia sesión</h2>
-        <p class="auth-subtitle">Entra con tu cuenta de Google para comprar, vender y seguir tus pedidos en la Huasteca.</p>
+        <div class="auth-head">
+          <h2>{{ mode() === 'login' ? 'Iniciar sesión' : 'Crear cuenta' }}</h2>
+          <p class="auth-subtitle">{{ mode() === 'login' ? 'Accede con tu correo y contraseña, o identifícate con Google.' : 'Registra tu cuenta para comprar, guardar ubicación y seguir tus pedidos.' }}</p>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" [class.active]="mode()==='login'" (click)="setMode('login')">Iniciar sesión</button>
+          <button type="button" [class.active]="mode()==='register'" (click)="setMode('register')">Registrarme</button>
+        </div>
+
+        <form class="auth-form" (ngSubmit)="submitPasswordAuth()">
+          @if (mode()==='register') {
+            <label>Nombre</label>
+            <input [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" type="text" placeholder="Tu nombre" autocomplete="name">
+          }
+          <label>Correo electrónico</label>
+          <input [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" type="email" placeholder="tu@correo.com" autocomplete="email">
+          <label>Contraseña</label>
+          <input [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="{{ mode()==='login' ? 'current-password' : 'new-password' }}">
+          <button class="btn-primary full" type="submit" [disabled]="loading()">
+            {{ loading() ? 'Procesando...' : (mode()==='login' ? 'Entrar' : 'Crear cuenta') }}
+          </button>
+        </form>
+
+        <div class="divider"><span>o continúa con</span></div>
 
         <div class="google-btn" (click)="loginWithGoogle()">
           <img src="https://developers.google.com/identity/images/g-logo.png" alt="G" />
-          <span>{{ loading() ? 'Conectando...' : 'Iniciar sesión con Google' }}</span>
+          <span>Google</span>
         </div>
 
-        @if (error()) {
-          <div class="error-message">{{ error() }}</div>
-        }
+        <div class="security-badges">
+          <span>🔒 Sesión segura</span><span>🔁 Refresh token</span><span>🛡️ 2FA</span>
+        </div>
 
-        <p class="auth-note">Al continuar aceptas nuestros términos de uso y privacidad.</p>
+        @if (error()) { <div class="error-message">{{ error() }}</div> }
+        <p class="auth-note">Las cuentas se almacenan en la base de datos. Contraseñas con hash bcrypt; sesiones con access/refresh token.</p>
       </div>
     }
   </div>

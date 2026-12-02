@@ -4,7 +4,7 @@ Interfaz web de la tienda Huasteca. Permite explorar productos, ver ofertas, gua
 
 ## Ejecutar
 
-Usa Node `v22.23.2` (incluido en `.nvmrc`).
+Usa Node `v22.23.2` (indicado en `.nvmrc`). `package.json` declara la misma versión para los proveedores de despliegue.
 
 ```bash
 npm install
@@ -107,6 +107,6 @@ Los dos archivos `.bat` se ubican solos en la carpeta del proyecto (`%~dp0`), as
 
 ## Despliegue
 
-`vercel.json` redirige `/api/(.*)` al backend desplegado en Render y envía las demás rutas a `index.html` para que Angular maneje el enrutamiento.
+`vercel.json` compila con `npm run build`, publica `dist/huasteca-angular/browser`, redirige `/api/(.*)` al backend desplegado en Render y envía las demás rutas a `index.html` para que Angular maneje el enrutamiento. La configuración actual de producción llama directamente a la URL de Render, así que el backend debe permitir el dominio final de la web en CORS. Registra también `https://<dominio-de-la-web>/auth/callback` como URI de retorno autorizado en Google OAuth. La clave de Google Maps está vacía; el selector de mapa es opcional y la ubicación se puede escribir manualmente hasta configurarla.
 
 El logo de Huasteca se usa como favicon y también aparece en el encabezado y el menú lateral.

@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/huasteca-angular/browser",
   "rewrites": [
     {
       "source": "/api/(.*)",
