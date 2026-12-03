@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth.service';
 import { ChatPanel } from '../chat/chat-panel';
-import { Order, Product, ProductDTO, User, Venta } from '../../models/types';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
+import { Order, Product, ProductDTO, ReturnRequest, User, Venta } from '../../models/types';
 import { categoryOf, galleryImages, PRODUCT_CATEGORIES } from '../../models/types';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChatPanel],
+  imports: [CommonModule, FormsModule, ChatPanel, ConsentCheckboxes],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
@@ -24,17 +25,21 @@ export class Admin implements OnInit, OnDestroy {
   orders = signal<Order[]>([]);
   usuarios = signal<User[]>([]);
   sellerApps = signal<any[]>([]);
+  returns = signal<ReturnRequest[]>([]);
+  returnComment: Record<string,string> = {};
   banDays: Record<string, number> = {};
   banReason: Record<string, string> = {};
   rolePick: Record<string, string> = {};
   loading = signal(true);
-  activeTab = signal<'products' | 'ventas' | 'usuarios' | 'solicitudes' | 'chat'>('products');
+  activeTab = signal<'products' | 'ventas' | 'devoluciones' | 'usuarios' | 'solicitudes' | 'chat'>('products');
 
   showModal = signal(false);
   isEditing = signal(false);
   selectedProduct = signal<Product | null>(null);
   selectedFiles = signal<File[]>([]);
   previews = signal<string[]>([]);
+  productAcceptTerms = signal(false);
+  productAcceptPrivacy = signal(false);
   uploading = signal(false);
   uploadError = signal('');
   statusSaving = signal('');
@@ -63,8 +68,8 @@ export class Admin implements OnInit, OnDestroy {
     }
   }
 
-  openAddProduct() { this.isEditing.set(false); this.selectedProduct.set(null); this.resetForm(); this.showModal.set(true); }
-  openEditProduct(product: Product) {
+  openAddProduct() { this.productAcceptTerms.set(false); this.productAcceptPrivacy.set(false); this.isEditing.set(false); this.selectedProduct.set(null); this.resetForm(); this.showModal.set(true); }
+  openEditProduct(product: Product) { this.productAcceptTerms.set(false); this.productAcceptPrivacy.set(false);
     this.isEditing.set(true); this.selectedProduct.set(product);
     this.productForm = { nombre:product.nombre, descripcion:product.descripcion, precio:product.precio, stock:product.stock, categoria:product.categoria || categoryOf(product), imagen_url:product.imagen_url, imagenes:galleryImages(product) };
     this.clearFiles(); this.showModal.set(true);
@@ -133,6 +138,11 @@ export class Admin implements OnInit, OnDestroy {
   reviewApp(app: any, approve: boolean) {
     const comment = prompt(approve ? 'Comentario de aprobación (opcional):' : 'Motivo de rechazo:') || '';
     this.api.reviewSellerApplication(app.id, approve, comment).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error') });
+  }
+
+  reviewReturn(r: ReturnRequest, approve: boolean) {
+    const comment = this.returnComment[r.id] || '';
+    this.api.reviewReturnRequest(r.id, approve, comment).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error al revisar devolución') });
   }
 
   onImgError(event: Event) { (event.target as HTMLImageElement).style.display = 'none'; }

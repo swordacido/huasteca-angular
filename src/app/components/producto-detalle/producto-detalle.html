@@ -176,6 +176,7 @@
             placeholder="Cuéntanos tu experiencia con este producto..."
             [(ngModel)]="userComment"
           ></textarea>
+          <app-consent-checkboxes [termsAccepted]="reviewAcceptTerms()" [privacyAccepted]="reviewAcceptPrivacy()" (termsAcceptedChange)="reviewAcceptTerms.set($event)" (privacyAcceptedChange)="reviewAcceptPrivacy.set($event)"></app-consent-checkboxes>
           <button type="submit" class="btn-opinar" [disabled]="savingReview()">
             {{ savingReview() ? 'Guardando...' : 'Publicar opinión' }}
           </button>

@@ -3,12 +3,13 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
 import { AppStateService } from '../../services/app-state';
 
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConsentCheckboxes],
   templateUrl: './auth.html',
   styleUrl: './auth.scss',
 })
@@ -28,6 +29,8 @@ export class Auth implements OnInit {
   recoveryCode = signal('');
   useRecovery = signal(false);
   firstVisit = signal(!localStorage.getItem('huasteca_seen'));
+  acceptTerms = signal(false);
+  acceptPrivacy = signal(false);
 
   ngOnInit() {
     if (this.firstVisit()) this.mode.set('register');
@@ -62,6 +65,7 @@ export class Auth implements OnInit {
     if (!email || !password) { this.error.set('Correo y contraseña son requeridos.'); return; }
     if (this.mode() === 'register' && !name) { this.error.set('El nombre es requerido.'); return; }
     if (password.length < 8) { this.error.set('La contraseña debe tener al menos 8 caracteres.'); return; }
+    if (!this.acceptTerms() || !this.acceptPrivacy()) { this.error.set('Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.'); return; }
     this.loading.set(true);
     const req = this.mode() === 'login'
       ? this.auth.login(email, password)

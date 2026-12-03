@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth.service';
 import { ChatPanel } from '../chat/chat-panel';
-import { Product, Venta } from '../../models/types';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
+import { Product, ReturnRequest, Venta } from '../../models/types';
 
 @Component({
   selector: 'app-seller',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChatPanel],
+  imports: [CommonModule, FormsModule, ChatPanel, ConsentCheckboxes],
   templateUrl: './seller.html',
   styleUrl: './seller.scss',
 })
@@ -24,9 +25,13 @@ export class Seller implements OnInit, OnDestroy {
   showModal = signal(false);
   isEditing = signal(false);
   ventas = signal<Venta[]>([]);
+  returns = signal<ReturnRequest[]>([]);
+  returnComment: Record<string,string> = {};
   selectedFile = signal<File | null>(null);
   previewUrl = signal<string | null>(null);
   chatOpen = signal(false);
+  productAcceptTerms = signal(false);
+  productAcceptPrivacy = signal(false);
   total = signal(0);
 
   productForm = { id: '', nombre: '', descripcion: '', precio: 0, stock: 0, imagen_url: '', categoria: 'Artesanías' };
@@ -51,6 +56,12 @@ export class Seller implements OnInit, OnDestroy {
       next: (res) => { this.ventas.set(res.ventas || []); this.total.set(res.total || (res.ventas || []).length); },
       error: () => {}
     });
+    this.api.getReturnRequests({ page:1, limit:100 }).subscribe({ next: r => this.returns.set(r.returns || []), error: () => {} });
+  }
+
+  reviewReturn(r: ReturnRequest, approve: boolean) {
+    const comment = this.returnComment[r.id] || '';
+    this.api.reviewReturnRequest(r.id, approve, comment).subscribe({ next: () => this.loadMySales(), error: (e) => alert(e?.error?.error || 'Error al revisar devolución') });
   }
 
   openCreateModal() { this.isEditing.set(false); this.productForm = { id:'', nombre:'', descripcion:'', precio:0, stock:0, imagen_url:'', categoria:'Artesanías' }; this.selectedFile.set(null); this.previewUrl.set(null); this.showModal.set(true); }

@@ -4,6 +4,7 @@
   <nav class="admin-nav">
     <button [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')"><svg class="material-icon"><use href="#inventory_2"/></svg> Productos</button>
     <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')"><svg class="material-icon"><use href="#payments"/></svg> Ventas / Pedidos</button>
+    <button [class.active]="activeTab() === 'devoluciones'" (click)="activeTab.set('devoluciones')"><svg class="material-icon"><use href="#assignment"/></svg> Devoluciones</button>
     <button [class.active]="activeTab() === 'usuarios'" (click)="activeTab.set('usuarios')"><svg class="material-icon"><use href="#group"/></svg> Usuarios</button>
     <button [class.active]="activeTab() === 'solicitudes'" (click)="activeTab.set('solicitudes')"><svg class="material-icon"><use href="#assignment"/></svg> Solicitudes vendedor</button>
     <button [class.active]="activeTab() === 'chat'" (click)="activeTab.set('chat')"><svg class="material-icon"><use href="#support_agent"/></svg> Soporte</button>
@@ -55,6 +56,7 @@
                 @for (preview of previews(); track $index) { <div class="image-item"><img [src]="preview"><button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)"><svg class="material-icon"><use href="#close"/></svg></button></div> }
               </div>
             </div>
+            <app-consent-checkboxes [termsAccepted]="productAcceptTerms()" [privacyAccepted]="productAcceptPrivacy()" (termsAcceptedChange)="productAcceptTerms.set($event)" (privacyAcceptedChange)="productAcceptPrivacy.set($event)"></app-consent-checkboxes>
             <div class="form-actions"><button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button><button type="submit" class="btn-save" [disabled]="!formRef.form.valid || uploading()">Guardar</button></div>
           </form>
         </div>
@@ -91,6 +93,35 @@
         <tr><td>{{ venta.id.slice(-8) }}</td><td>{{ venta.order_number || '-' }}</td><td>{{ venta.producto_nombre }}</td><td>{{ venta.cantidad }}</td><td class="total">${{ venta.total }}</td><td>{{ venta.fecha | date:'short' }}</td><td><span class="badge" [class]="(venta.status||'PENDIENTE').toLowerCase()">{{ venta.status || 'PENDIENTE' }}</span></td></tr>
       } @empty { <tr><td colspan="7" style="text-align:center;padding:30px;">No hay ventas registradas</td></tr> }
     </tbody></table></div>
+  }
+
+  @if (activeTab() === 'devoluciones') {
+    <div class="section-title"><h2>Solicitudes de devolución</h2><span class="muted">Visibles solo para admin y vendedor del producto. Plazo de solicitud: 10 min tras compra.</span></div>
+    <div class="ventas-table">
+      <table>
+        <thead><tr><th>Fecha</th><th>Orden</th><th>Producto</th><th>Cliente</th><th>Monto</th><th>Motivo</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody>
+          @for (r of returns(); track r.id) {
+            <tr>
+              <td>{{ r.created_at | date:'dd/MM/yyyy, h:mm a' }}</td>
+              <td>{{ r.order_number }}</td>
+              <td>{{ r.producto_nombre }} x{{ r.cantidad }}</td>
+              <td>{{ r.comprador_name || r.comprador_id }}</td>
+              <td>${{ r.monto }}</td>
+              <td>{{ r.reason || '—' }}</td>
+              <td><span class="estado-badge" [class]="r.status.toLowerCase()">{{ r.status }}</span></td>
+              <td>
+                @if (r.status === 'PENDIENTE') {
+                  <input type="text" [ngModel]="returnComment[r.id] || ''" (ngModelChange)="returnComment[r.id]=$event" placeholder="Comentario" style="width:120px">
+                  <button class="btn-edit" (click)="reviewReturn(r,true)">Aprobar</button>
+                  <button class="btn-delete" (click)="reviewReturn(r,false)">Rechazar</button>
+                } @else { {{ r.decision_comment || 'Revisada' }} }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="8" style="text-align:center;padding:20px">No hay solicitudes de devolución.</td></tr> }
+        </tbody>
+      </table>
+    </div>
   }
 
   @if (activeTab() === 'usuarios') {

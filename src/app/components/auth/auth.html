@@ -68,6 +68,7 @@
           <input [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" type="email" placeholder="tu@correo.com" autocomplete="email">
           <label>Contraseña</label>
           <input [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="{{ mode()==='login' ? 'current-password' : 'new-password' }}">
+          <app-consent-checkboxes [termsAccepted]="acceptTerms()" [privacyAccepted]="acceptPrivacy()" (termsAcceptedChange)="acceptTerms.set($event)" (privacyAcceptedChange)="acceptPrivacy.set($event)"></app-consent-checkboxes>
           <button class="btn-primary full" type="submit" [disabled]="loading()">
             {{ loading() ? 'Procesando...' : (mode()==='login' ? 'Entrar' : 'Crear cuenta') }}
           </button>

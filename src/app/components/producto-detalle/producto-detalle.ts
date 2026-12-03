@@ -8,11 +8,12 @@ import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { FavoritesService } from '../../services/favorites.service';
 import { categoryOf, galleryImages, Product, Review, SellerInfo } from '../../models/types';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
 
 @Component({
   selector: 'app-producto-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConsentCheckboxes],
   templateUrl: './producto-detalle.html',
   styleUrl: './producto-detalle.scss',
 })
@@ -39,6 +40,8 @@ export class ProductoDetalle implements OnInit {
   userRating = signal(0);
   userComment = signal('');
   savingReview = signal(false);
+  reviewAcceptTerms = signal(false);
+  reviewAcceptPrivacy = signal(false);
   reviewMessage = signal('');
   deletingProduct = signal(false);
   shareOpen = signal(false);
@@ -144,6 +147,7 @@ export class ProductoDetalle implements OnInit {
   }
 
   submitReview() {
+    if (!this.reviewAcceptTerms() || !this.reviewAcceptPrivacy()) { this.reviewMessage.set('Debes aceptar Términos y Condiciones y Política de Privacidad.'); return; }
     const product = this.product();
     if (!product || !this.canReview()) {
       this.router.navigate(['/login']);

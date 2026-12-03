@@ -1,6 +1,7 @@
 export const PRODUCT_CATEGORIES = ['Ofertas', 'Electrodomésticos', 'Artesanías', 'Ropa'] as const;
 
 export type OrderStatus = 'PENDIENTE' | 'PAGADO' | 'ENVIADO' | 'ENTREGADO' | 'CANCELADO';
+export type ReturnStatus = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 export type ConversationStatus = 'ABIERTO' | 'PENDIENTE' | 'RESUELTO';
 
 export interface Product {
@@ -157,6 +158,26 @@ export interface ChatMessage {
   reply?: string;
   replied_at?: string;
   created_at: string;
+}
+
+export interface ReturnRequest {
+  id: string;
+  order_id: string;
+  order_number: string;
+  comprador_id: string;
+  comprador_name?: string;
+  vendedor_id: string;
+  producto_id: string;
+  producto_nombre: string;
+  cantidad: number;
+  monto: number;
+  reason: string;
+  status: ReturnStatus;
+  decision_comment?: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Paginated<T> {

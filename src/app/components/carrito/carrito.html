@@ -95,6 +95,7 @@
             <p>¿Tienes una tarjeta de regalo o código promocional? Te pediremos que ingreses tu código de canje al momento de pagar.</p>
           </div>
 
+          <app-consent-checkboxes [termsAccepted]="acceptTerms" [privacyAccepted]="acceptPrivacy" (termsAcceptedChange)="acceptTerms=$event" (privacyAcceptedChange)="acceptPrivacy=$event"></app-consent-checkboxes>
           <button class="btn-checkout" (click)="checkout()" [disabled]="loading()">{{ loading() ? 'Procesando...' : 'Crear Pedido' }}</button>
           @if (!auth.isAuthenticated()) { <p class="login-notice">Inicia sesión para completar tu compra</p> }
           <p class="login-notice">Integración de pago en línea (Stripe, etc.) pendiente por requisitos legales/configuración.</p>

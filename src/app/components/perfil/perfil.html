@@ -67,9 +67,21 @@
             </div>
             <div class="order-items">
               @for (item of order.items; track item.producto_id + item.cantidad) {
-                <div class="order-item"><span>{{ item.producto_nombre }} x{{ item.cantidad }}</span><span>${{ item.subtotal }}</span></div>
+                <div class="order-item">
+                  <span>{{ item.producto_nombre }} x{{ item.cantidad }}</span><span>${{ item.subtotal }}</span>
+                </div>
+                @if (canReturn(order)) {
+                  <div class="return-box">
+                    <label>Devolución (10 min por descontento)</label>
+                    <input type="number" min="1" [max]="item.cantidad" [ngModel]="returnQty[returnKey(order.id,item.producto_id)] || 1" (ngModelChange)="returnQty[returnKey(order.id,item.producto_id)]=$event" style="width:80px">
+                    <input type="text" [ngModel]="returnReason[returnKey(order.id,item.producto_id)] || ''" (ngModelChange)="returnReason[returnKey(order.id,item.producto_id)]=$event" placeholder="Motivo del descontento">
+                    <button class="btn-edit" type="button" (click)="requestReturn(order,item)">Solicitar devolución</button>
+                  </div>
+                }
               }
             </div>
+            @if (returnErr()) { <div class="error-msg">{{ returnErr() }}</div> }
+            @if (returnMsg()) { <div class="file-name">{{ returnMsg() }}</div> }
             <div class="order-bottom"><span>{{ order.payment_method || 'PENDIENTE' }}</span><strong>Total: ${{ order.total }}</strong></div>
           </div>
         } @empty { <p class="muted">Aún no tienes pedidos registrados.</p> }
@@ -87,6 +99,7 @@
         <div class="form-group"><label>¿Qué tienes / qué productos venderás?</label><textarea [(ngModel)]="sellerForm.products" rows="3"></textarea></div>
         <div class="form-group"><label>Demostración / prueba de tu negocio</label><textarea [(ngModel)]="sellerForm.business_proof" rows="3" placeholder="Links, descripción, redes, fotos, referencia, etc."></textarea></div>
         <div class="form-group"><label>¿Cómo manejas tu negocio?</label><textarea [(ngModel)]="sellerForm.handling" rows="3" placeholder="Inventario, envíos, atención, tiempos, etc."></textarea></div>
+        <app-consent-checkboxes [termsAccepted]="sellerAcceptTerms()" [privacyAccepted]="sellerAcceptPrivacy()" (termsAcceptedChange)="sellerAcceptTerms.set($event)" (privacyAcceptedChange)="sellerAcceptPrivacy.set($event)"></app-consent-checkboxes>
         @if (sellerErr()) { <div class="error-msg">{{ sellerErr() }}</div> }
         @if (sellerMsg()) { <div class="file-name">{{ sellerMsg() }}</div> }
         <div class="form-actions"><button class="btn-save" (click)="submitSellerApp()">Enviar solicitud</button></div>

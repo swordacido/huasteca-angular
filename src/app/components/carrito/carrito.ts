@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CartService, CartItem } from '../../services/cart.service';
 import { ApiService } from '../../services/api';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
 import { AuthService } from '../../services/auth.service';
 import { AppStateService } from '../../services/app-state';
 
 @Component({
   selector: 'app-carrito',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConsentCheckboxes],
   templateUrl: './carrito.html',
   styleUrl: './carrito.scss',
 })
@@ -27,6 +28,8 @@ export class Carrito {
   createdOrderNumber = signal('');
   shippingAddress = this.auth.currentUser()?.ubicacion || '';
   notes = '';
+  acceptTerms = false;
+  acceptPrivacy = false;
   paymentMethod = 'PENDIENTE';
 
   getItems(): CartItem[] { return this.cart.items(); }

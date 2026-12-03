@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth.service';
 import { AppStateService } from '../../services/app-state';
-import { Order, User } from '../../models/types';
+import { Order, ReturnRequest, User } from '../../models/types';
+import { ConsentCheckboxes } from '../legal/consent-checkboxes';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConsentCheckboxes],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
@@ -20,9 +21,13 @@ export class Perfil implements OnInit {
 
   usuario = signal<User | null>(null);
   orders = signal<Order[]>([]);
+  returnReason: Record<string,string> = {};
+  returnQty: Record<string,number> = {};
+  returnMsg = signal(''); returnErr = signal('');
   sellerApps = signal<any[]>([]);
   sellerForm = { business_name:'', reason:'', products:'', business_proof:'', handling:'' };
   sellerMsg = signal(''); sellerErr = signal('');
+  sellerAcceptTerms = signal(false); sellerAcceptPrivacy = signal(false);
   loadingOrders = signal(false);
   isEditing = signal(false);
   editName = '';
@@ -56,6 +61,22 @@ export class Perfil implements OnInit {
     this.api.getOrders({ page: 1, limit: 20 }).subscribe({
       next: (res) => { this.orders.set(res.orders || []); this.loadingOrders.set(false); },
       error: () => this.loadingOrders.set(false)
+    });
+  }
+
+  canReturn(order: Order): boolean {
+    const created = new Date(order.created_at).getTime();
+    return Date.now() - created <= 10 * 60 * 1000;
+  }
+  returnKey(orderId:string, productId:string){ return orderId+':'+productId; }
+  requestReturn(order: Order, item: any) {
+    this.returnMsg.set(''); this.returnErr.set('');
+    const key = this.returnKey(order.id, item.producto_id);
+    const reason = (this.returnReason[key] || '').trim();
+    const cantidad = this.returnQty[key] || 1;
+    this.api.createReturnRequest(order.id, { producto_id: item.producto_id, cantidad, reason }).subscribe({
+      next: () => { this.returnMsg.set('Solicitud de devolución enviada. El vendedor/admin la revisará.'); this.loadOrders(); },
+      error: (e) => this.returnErr.set(e?.error?.error || 'No se pudo solicitar la devolución')
     });
   }
 
@@ -108,6 +129,7 @@ export class Perfil implements OnInit {
   }
   submitSellerApp() {
     this.sellerMsg.set(''); this.sellerErr.set('');
+    if (!this.sellerAcceptTerms() || !this.sellerAcceptPrivacy()) { this.sellerErr.set('Debes aceptar Términos y Condiciones y Política de Privacidad.'); return; }
     this.api.createSellerApplication(this.sellerForm).subscribe({
       next: () => { this.sellerMsg.set('Solicitud enviada. Un administrador la revisará.'); this.sellerForm = { business_name:'', reason:'', products:'', business_proof:'', handling:'' }; this.loadSellerApps(); },
       error: (e) => this.sellerErr.set(e?.error?.error || 'No se pudo enviar la solicitud')

@@ -63,6 +63,30 @@
         </div>
       </div>
     </div>
+
+    <div class="ventas-section">
+      <div class="section-header ventas-head"><div><h2>Solicitudes de devolución</h2><p class="ventas-sub">Solo visibles para vendedor del producto y admin. Plazo: 10 minutos tras la compra.</p></div></div>
+      <div class="ventas-panel">
+        <div class="ventas-list">
+          @for (r of returns(); track r.id) {
+            <div class="venta-item return-row">
+              <span class="fecha">{{ r.created_at | date:'dd/MM/yyyy, h:mm a' }}</span>
+              <span class="producto">{{ r.producto_nombre }} x{{ r.cantidad }} — {{ r.comprador_name || 'Cliente' }}</span>
+              <span class="cantidad">${{ r.monto }}</span>
+              <span><span class="estado-badge" [class]="r.status.toLowerCase()">{{ r.status }}</span></span>
+              <span class="total">
+                @if (r.status === 'PENDIENTE') {
+                  <input type="text" [ngModel]="returnComment[r.id] || ''" (ngModelChange)="returnComment[r.id]=$event" placeholder="Comentario" style="width:140px;margin-right:4px">
+                  <button class="btn-edit" (click)="reviewReturn(r,true)">Aprobar</button>
+                  <button class="btn-delete" (click)="reviewReturn(r,false)">Rechazar</button>
+                } @else { {{ r.decision_comment || 'Revisada' }} }
+              </span>
+            </div>
+            <div class="muted" style="padding:0 0 8px 0">Motivo: {{ r.reason || 'Sin motivo' }} · Orden {{ r.order_number }}</div>
+          } @empty { <div class="ventas-empty"><p>No hay solicitudes de devolución.</p></div> }
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -89,6 +113,7 @@
             </div>
           </div>
         </div>
+        <app-consent-checkboxes [termsAccepted]="productAcceptTerms()" [privacyAccepted]="productAcceptPrivacy()" (termsAcceptedChange)="productAcceptTerms.set($event)" (privacyAcceptedChange)="productAcceptPrivacy.set($event)"></app-consent-checkboxes>
         <div class="form-actions"><button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button><button type="submit" class="btn-primary">Guardar</button></div>
       </form>
     </div>

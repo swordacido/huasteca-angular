@@ -4,13 +4,14 @@ import { Sidebar } from './components/sidebar/sidebar';
 import { NavSub } from './components/nav-sub/nav-sub';
 import { Modal } from './components/modal/modal';
 import { Footer } from './components/footer/footer';
+import { CookieBanner } from './components/legal/cookie-banner';
 import { AppStateService } from './services/app-state';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [Header, Sidebar, NavSub, Modal, Footer, RouterOutlet],
+  imports: [Header, Sidebar, NavSub, Modal, Footer, CookieBanner, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

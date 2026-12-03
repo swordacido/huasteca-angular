@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, forkJoin, map } from 'rxjs';
-import { ChatMessage, Conversation, Order, Paginated, Product, ProductDetailResponse, ProductDTO, ReviewsResponse, Review, User, Venta } from '../models/types';
+import { ChatMessage, Conversation, Order, Paginated, Product, ProductDetailResponse, ProductDTO, ReturnRequest, ReviewsResponse, Review, User, Venta } from '../models/types';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -132,6 +132,18 @@ export class ApiService {
 
   getMyVentas(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ ventas: Venta[] } & Partial<Paginated<Venta>>> {
     return this.http.get<{ ventas: Venta[] } & Partial<Paginated<Venta>>>(`${this.API_URL}/ventas`, { params: this.params(opts) });
+  }
+
+  createReturnRequest(orderId: string, payload: { producto_id: string; cantidad: number; reason: string }): Observable<{ return_request: ReturnRequest }> {
+    return this.http.post<{ return_request: ReturnRequest }>(`${this.API_URL}/orders/${orderId}/returns`, payload);
+  }
+
+  getReturnRequests(opts: { page?: number; limit?: number; status?: string } = {}): Observable<{ returns: ReturnRequest[] } & Partial<Paginated<ReturnRequest>>> {
+    return this.http.get<{ returns: ReturnRequest[] } & Partial<Paginated<ReturnRequest>>>(`${this.API_URL}/returns`, { params: this.params(opts) });
+  }
+
+  reviewReturnRequest(id: string, approve: boolean, comment = ''): Observable<{ message: string; status: string }> {
+    return this.http.patch<{ message: string; status: string }>(`${this.API_URL}/returns/${id}/review`, { approve, comment });
   }
 
   getUsers(opts: { page?: number; limit?: number } = {}): Observable<{ users: User[] } & Partial<Paginated<User>>> {
