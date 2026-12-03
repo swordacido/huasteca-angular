@@ -24,7 +24,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
       const retried = req.headers.has('x-auth-retried');
-      if (error.status === 401 && !retried && auth.getRefreshToken() && !req.url.includes('/auth/logout')) {
+      const canRefresh = !retried && !!auth.getRefreshToken() && !req.url.includes('/auth/logout');
+      if (error.status === 401 && canRefresh && (code === 'token_invalid' || code === 'session_revoked' || code === 'invalid_refresh' || !code)) {
         return auth.refreshToken().pipe(
           switchMap((newToken) => {
             if (!newToken) { auth.clearLocalAuth(); router.navigate(['/login']); return throwError(() => error); }

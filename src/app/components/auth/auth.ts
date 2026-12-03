@@ -76,6 +76,7 @@ export class Auth implements OnInit {
         this.loading.set(false);
         const code = err?.error?.code;
         if (code === 'account_banned') this.error.set(err?.error?.error || 'Tu cuenta está baneada.');
+        else if (code === 'rate_limited') this.error.set('Demasiados intentos. Espera un momento e intenta de nuevo.');
         else this.error.set(err?.error?.error || 'No se pudo iniciar sesión.');
       }
     });
@@ -107,6 +108,8 @@ export class Auth implements OnInit {
         this.loading.set(false);
         const code = err?.error?.code;
         if (code === 'account_banned') this.error.set(err?.error?.error || 'Tu cuenta está baneada.');
+        else if (code === 'email_not_verified') this.error.set('Tu correo de Google no está verificado. Verifícalo en Google e intenta de nuevo.');
+        else if (code === 'rate_limited') this.error.set('Demasiados intentos. Espera un momento e intenta de nuevo.');
         else this.error.set(err?.error?.error || 'Error en autenticación con Google.');
       }
     });
