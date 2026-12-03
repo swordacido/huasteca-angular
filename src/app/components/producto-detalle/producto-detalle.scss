@@ -17,7 +17,7 @@
   background: var(--terracota);
   color: #fff;
   border: none;
-  border-radius: 24px;
+  border-radius: 6px;
   padding: 10px 22px;
   cursor: pointer;
   font-weight: 700;
@@ -51,7 +51,7 @@
   gap: 12px;
   background: #fff3f0;
   border: 1px solid #f0c4b8;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 12px 18px;
   margin-bottom: 20px;
   font-size: 0.9rem;
@@ -63,7 +63,7 @@
   background: #c0392b;
   color: #fff;
   border: none;
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 8px 16px;
   font-weight: 700;
   cursor: pointer;
@@ -86,7 +86,7 @@
   background-size: cover;
   background-position: center;
   background-color: #efe6d6;
-  border-radius: 18px;
+  border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
@@ -103,7 +103,7 @@
   background-size: cover;
   background-position: center;
   border: 2px solid transparent;
-  border-radius: 10px;
+  border-radius: 4px;
   cursor: pointer;
   transition: transform 0.2s, border-color 0.2s;
 
@@ -127,7 +127,7 @@
   display: inline-block;
   background: #f3e4d3;
   color: var(--terracota);
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 5px 14px;
   font-size: 0.78rem;
   font-weight: 800;
@@ -164,7 +164,7 @@
   display: inline-block;
   background: var(--terracota);
   color: #fff;
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 5px 12px;
   font-size: 0.78rem;
   font-weight: 800;
@@ -207,7 +207,7 @@
   gap: 10px;
   background: var(--blanco);
   border: 1px solid #e8ded0;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 12px 14px;
   margin: 20px 0;
   flex-wrap: wrap;
@@ -230,7 +230,7 @@
     margin-left: auto;
     background: #e8f6ec;
     color: #1d7a3d;
-    border-radius: 20px;
+    border-radius: 6px;
     padding: 4px 10px;
     font-size: 0.7rem;
     font-weight: 800;
@@ -258,7 +258,7 @@
 .selector {
   display: flex;
   border: 1px solid #d9cbb8;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
 
   button {
@@ -303,7 +303,7 @@
 .sin-stock {
   background: #fdecea;
   color: #c0392b;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 16px;
   text-align: center;
   font-weight: 800;
@@ -333,7 +333,7 @@
   margin-top: 12px;
   border: 1px solid rgba(212, 163, 115, 0.45);
   background: rgba(212, 163, 115, 0.1);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 14px;
 
   p { margin: 0 0 10px; font-size: 0.85rem; font-weight: 700; }
@@ -413,7 +413,7 @@
     width: 100%;
     box-sizing: border-box;
     border: 1px solid #d9cbb8;
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 12px;
     resize: vertical;
     font: inherit;
@@ -446,7 +446,7 @@
 .opinion {
   background: var(--blanco);
   border: 1px solid #e8ded0;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 18px;
 
   p { line-height: 1.6; margin: 14px 0 0; }
@@ -472,7 +472,7 @@
   background: #fdecea;
   color: #c0392b;
   border: none;
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 5px 12px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -489,7 +489,7 @@
 
 .tarjeta-similar {
   background: var(--blanco);
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;

@@ -15,12 +15,12 @@
 
   @if (canSell) {
     <div class="section-title">Ventas</div>
-    <a (click)="navigate('vender')">🏪 Panel Vendedor</a>
+    <a (click)="navigate('vender')"><svg class="material-icon nav-icon"><use href="#storefront"/></svg> Panel Vendedor</a>
   }
 
   @if (isAdmin) {
     <div class="section-title">Administración</div>
-    <a (click)="navigate('admin')">📦 Admin / Pedidos / Chat</a>
+    <a (click)="navigate('admin')"><svg class="material-icon nav-icon"><use href="#inventory_2"/></svg> Admin / Pedidos / Chat</a>
   }
 
   <a (click)="navigate('ayuda')">Centro de Ayuda</a>

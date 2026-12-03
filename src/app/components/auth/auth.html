@@ -2,7 +2,7 @@
   <div class="auth-container">
     @if (auth.isAuthenticated()) {
       <div class="auth-card success">
-        <h2>✅ Sesión iniciada</h2>
+        <h2><svg class="material-icon btn-icon"><use href="#check_circle"/></svg> Sesión iniciada</h2>
         <p class="auth-subtitle">Tu cuenta de Huasteca está lista para usar.</p>
         <div class="user-info">
           @if (auth.currentUser()?.picture_url) {

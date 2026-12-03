@@ -11,7 +11,7 @@
   </div>
 
   <div class="ubicacion-card">
-    <div class="ubicacion-icon">📍</div>
+    <div class="ubicacion-icon"><svg class="material-icon"><use href="#location_on"/></svg></div>
     <div class="ubicacion-texto">
       <span>Entregar en</span>
       <strong>{{ usuario()?.ubicacion || 'Agrega tu ubicación para ver lugares cercanos' }}</strong>
@@ -37,7 +37,7 @@
           <div class="file-upload-area" [class.dragover]="dragging()" (click)="fileInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
             <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display:none">
             @if (previewUrl()) { <img [src]="previewUrl()" class="preview-img"> }
-            @else { <div class="upload-placeholder"><span class="icon">📷</span><span>Arrastra una imagen o haz clic para seleccionar</span></div> }
+            @else { <div class="upload-placeholder"><svg class="material-icon"><use href="#photo_camera"/></svg><span>Arrastra una imagen o haz clic para seleccionar</span></div> }
           </div>
           @if (fileName()) { <div class="file-name">{{ fileName() }} <button type="button" class="clear-file" (click)="clearSelectedImage()">Quitar</button></div> }
           @if (uploadError()) { <div class="error-msg">{{ uploadError() }}</div> }

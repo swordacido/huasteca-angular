@@ -25,7 +25,7 @@
 
   .role-badge {
     padding: 5px 12px;
-    border-radius: 20px;
+    border-radius: 4px;
     font-size: 0.85rem;
     font-weight: 600;
 
@@ -59,7 +59,7 @@
   color: white;
   border: none;
   padding: 12px 24px;
-  border-radius: 25px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -77,7 +77,7 @@
 
 .producto-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: transform 0.3s ease;
@@ -133,7 +133,7 @@
   color: white;
   border: none;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 0.85rem;
   flex: 1;
@@ -148,7 +148,7 @@
   color: white;
   border: none;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 0.85rem;
   flex: 1;
@@ -175,7 +175,7 @@
 .stat-card {
   background: white;
   padding: 20px;
-  border-radius: 12px;
+  border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   text-align: center;
 
@@ -195,7 +195,7 @@
 
 .ventas-list {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -249,7 +249,7 @@
 .modal-content {
   background: white;
   padding: 30px;
-  border-radius: 16px;
+  border-radius: 4px;
   max-width: 600px;
   width: 90%;
   max-height: 80vh;
@@ -287,7 +287,7 @@
   input, textarea {
     padding: 10px;
     border: 2px solid #e0e0e0;
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: 1rem;
 
     &:focus {
@@ -309,7 +309,7 @@
   color: var(--cafe-oscuro);
   border: none;
   padding: 12px 24px;
-  border-radius: 25px;
+  border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
 
@@ -336,7 +336,7 @@
     width: 100%;
     max-height: 200px;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 4px;
     margin-bottom: 10px;
   }
 
@@ -350,7 +350,7 @@
     flex: 1;
     padding: 10px;
     border: 2px dashed #ddd;
-    border-radius: 8px;
+    border-radius: 4px;
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
@@ -386,7 +386,7 @@
   background: #fff3e0;
   color: #8a5a2b;
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 0.78rem;
   margin-bottom: 10px;
 }
@@ -399,7 +399,7 @@
 
 .terms-section {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 18px 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 
@@ -425,7 +425,7 @@
   width: 300px;
   z-index: 2500;
   background: white;
-  border-radius: 14px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
 }
@@ -454,7 +454,7 @@
 .chat-bubble {
   background: #f1ece4;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 0.85rem;
   align-self: flex-start;
 
@@ -486,8 +486,8 @@
   padding: 10px;
   border-top: 1px solid #eee;
 
-  input { flex: 1; min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
-  button { background: var(--terracota); color: white; border: 0; border-radius: 8px; padding: 0 12px; }
+  input { flex: 1; min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+  button { background: var(--terracota); color: white; border: 0; border-radius: 4px; padding: 0 12px; }
 }
 
 .chat-fab {
@@ -498,7 +498,7 @@
   background: var(--terracota);
   color: white;
   border: 0;
-  border-radius: 24px;
+  border-radius: 4px;
   padding: 12px 18px;
   font-weight: 700;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
@@ -537,10 +537,10 @@
 .ventas-pill { background: #fff3e0; color: #8b5e3c; border: 1px solid #f0dcc7; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem; }
 .ventas-stats { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
 .stat-card { display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid #efe3d4; background: linear-gradient(180deg,#fff,#fffaf4); }
-.stat-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: rgba(139,94,60,.12); color: var(--terracota); font-weight: 800; font-size: 1.1rem; flex: 0 0 46px; }
+.stat-icon { width: 46px; height: 46px; border-radius: 4px; display: grid; place-items: center; background: rgba(139,94,60,.12); color: var(--terracota); font-weight: 800; font-size: 1.1rem; flex: 0 0 46px; }
 .stat-card h3 { margin: 0 0 4px; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #7a6a5d; }
 .stat-card .stat-value { font-size: 1.9rem; line-height: 1; }
-.ventas-panel { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); border: 1px solid #eee; overflow: hidden; }
+.ventas-panel { background: #fff; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.06); border: 1px solid #eee; overflow: hidden; }
 .ventas-panel-head, .venta-item { display: grid; grid-template-columns: 180px minmax(180px,1fr) 120px 140px 110px; gap: 12px; align-items: center; padding: 14px 20px; }
 .ventas-panel-head { background: #fffaf4; color: #7a5b45; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #efe3d4; }
 .ventas-list { border-radius: 0; box-shadow: none; }
@@ -562,3 +562,27 @@
 .ventas-empty p { margin: 0; }
 @media (max-width: 900px) { .ventas-stats { grid-template-columns: 1fr; } .ventas-panel-head { display: none; } .venta-item { grid-template-columns: 1fr 1fr; gap: 8px 14px; } .venta-item .total { text-align: left; } }
 @media (max-width: 560px) { .venta-item { grid-template-columns: 1fr; } .ventas-head { align-items: flex-start; flex-direction: column; } }
+
+:host-context([data-theme="dark"]) .seller-container { color: var(--cafe-oscuro); }
+:host-context([data-theme="dark"]) .producto-card,
+:host-context([data-theme="dark"]) .stat-card,
+:host-context([data-theme="dark"]) .ventas-panel,
+:host-context([data-theme="dark"]) .modal-content,
+:host-context([data-theme="dark"]) .support-chat { background: var(--blanco); color: var(--cafe-oscuro); border-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .ventas-panel-head,
+:host-context([data-theme="dark"]) .chat-header,
+:host-context([data-theme="dark"]) .chat-input { background: var(--superficie-suave); color: var(--cafe-oscuro); border-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .venta-item { border-bottom-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .ventas-sub,
+:host-context([data-theme="dark"]) .venta-item .fecha,
+:host-context([data-theme="dark"]) .venta-item .cantidad,
+:host-context([data-theme="dark"]) .ventas-empty,
+:host-context([data-theme="dark"]) .producto-info .desc,
+:host-context([data-theme="dark"]) .producto-info .stock { color: var(--texto-suave); }
+:host-context([data-theme="dark"]) .product-form input,
+:host-context([data-theme="dark"]) .product-form textarea,
+:host-context([data-theme="dark"]) .product-form select,
+:host-context([data-theme="dark"]) .chat-input input { background: var(--superficie-suave); color: var(--cafe-oscuro); border-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .ventas-pill { background: var(--superficie-suave); color: var(--cafe-oscuro); border-color: var(--borde-suave); }
+.stat-icon .material-icon, .empty-icon .material-icon { width: 24px; height: 24px; }
+.chat-fab, .chat-header span, .upload-btn { display: inline-flex; align-items: center; gap: 8px; }

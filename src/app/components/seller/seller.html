@@ -36,8 +36,8 @@
 
       <div class="ventas-stats">
         <div class="stat-card"><div class="stat-icon">$</div><div><h3>Total vendido</h3><p class="stat-value">${{ totalVendido() }}</p></div></div>
-        <div class="stat-card"><div class="stat-icon">📦</div><div><h3>Unidades vendidas</h3><p class="stat-value">{{ unidadesVendidas() }}</p></div></div>
-        <div class="stat-card"><div class="stat-icon">🧾</div><div><h3>Registros</h3><p class="stat-value">{{ ventas().length }}</p></div></div>
+        <div class="stat-card"><div class="stat-icon"><svg class="material-icon"><use href="#inventory_2"/></svg></div><div><h3>Unidades vendidas</h3><p class="stat-value">{{ unidadesVendidas() }}</p></div></div>
+        <div class="stat-card"><div class="stat-icon"><svg class="material-icon"><use href="#receipt_long"/></svg></div><div><h3>Registros</h3><p class="stat-value">{{ ventas().length }}</p></div></div>
       </div>
 
       <div class="ventas-panel">
@@ -55,7 +55,7 @@
             </div>
           } @empty {
             <div class="ventas-empty">
-              <div class="empty-icon">📊</div>
+              <div class="empty-icon"><svg class="material-icon"><use href="#bar_chart"/></svg></div>
               <h3>Sin ventas por ahora</h3>
               <p>Cuando recibas pedidos, aparecerán aquí con su estado y total.</p>
             </div>
@@ -81,10 +81,10 @@
         <div class="form-group">
           <label>Imagen del Producto</label>
           <div class="image-upload-section">
-            @if (previewUrl()) { <img [src]="previewUrl()" class="preview-img"><button type="button" class="btn-remove" (click)="removeImage()">✕</button> }
+            @if (previewUrl()) { <img [src]="previewUrl()" class="preview-img"><button type="button" class="btn-remove" (click)="removeImage()"><svg class="material-icon"><use href="#close"/></svg></button> }
             @else if (productForm.imagen_url) { <img [src]="productForm.imagen_url" class="preview-img"> }
             <div class="upload-options">
-              <label class="upload-btn">📷 Galería<input type="file" accept="image/*" (change)="onFileSelected($event)" hidden></label>
+              <label class="upload-btn"><svg class="material-icon btn-icon"><use href="#photo_camera"/></svg> Galería<input type="file" accept="image/*" (change)="onFileSelected($event)" hidden></label>
               <label class="upload-btn camera">📸 Cámara<input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden></label>
             </div>
           </div>
@@ -97,9 +97,9 @@
 
 @if (chatOpen()) {
   <div class="support-chat">
-    <div class="chat-header"><span>💬 Soporte Huasteca</span><button type="button" (click)="toggleChat()">✕</button></div>
+    <div class="chat-header"><span><svg class="material-icon btn-icon"><use href="#support_agent"/></svg> Soporte Huasteca</span><button type="button" (click)="toggleChat()"><svg class="material-icon"><use href="#close"/></svg></button></div>
     <app-chat-panel></app-chat-panel>
   </div>
 } @else {
-  <button type="button" class="chat-fab" (click)="toggleChat()">💬 Soporte</button>
+  <button type="button" class="chat-fab" (click)="toggleChat()"><svg class="material-icon btn-icon"><use href="#chat"/></svg> Soporte</button>
 }

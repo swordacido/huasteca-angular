@@ -128,7 +128,7 @@
   padding: 13px 18px;
   background: var(--superficie-suave);
   border: 1px solid var(--borde-suave);
-  border-radius: 10px;
+  border-radius: 4px;
   color: var(--cafe-oscuro);
   flex-wrap: wrap;
 }
@@ -138,7 +138,7 @@
   background: var(--terracota);
   color: #fff;
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: 6px;
   cursor: pointer;
   font-weight: 700;
 }
@@ -161,7 +161,7 @@
 .categoria-chip, .fotos-chip, .oferta-chip {
   position: absolute;
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 0.73rem;
   font-weight: 700;
   color: #fff;

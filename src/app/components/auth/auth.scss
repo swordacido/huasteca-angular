@@ -15,7 +15,7 @@
   max-width: 460px;
   padding: 44px 40px 36px;
   border: 1px solid rgba(212, 163, 115, 0.45);
-  border-radius: 20px;
+  border-radius: 6px;
   box-shadow: 0 24px 60px rgba(68, 63, 59, 0.16);
 }
 
@@ -49,7 +49,7 @@
   color: #c0392b;
   background: rgba(192, 57, 43, 0.1);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 0.85rem;
   margin-top: 16px;
 }
@@ -66,7 +66,7 @@
     text-align: left;
     background: var(--fondo);
     padding: 18px;
-    border-radius: 12px;
+    border-radius: 4px;
     margin-bottom: 16px;
 
     .profile-photo {

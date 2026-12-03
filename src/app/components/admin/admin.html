@@ -2,11 +2,11 @@
   <div class="admin-header"><h1>Panel de Administración</h1></div>
 
   <nav class="admin-nav">
-    <button [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')">📦 Productos</button>
-    <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')">💰 Ventas / Pedidos</button>
-    <button [class.active]="activeTab() === 'usuarios'" (click)="activeTab.set('usuarios')">👥 Usuarios</button>
-    <button [class.active]="activeTab() === 'solicitudes'" (click)="activeTab.set('solicitudes')">📝 Solicitudes vendedor</button>
-    <button [class.active]="activeTab() === 'chat'" (click)="activeTab.set('chat')">💬 Soporte</button>
+    <button [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')"><svg class="material-icon"><use href="#inventory_2"/></svg> Productos</button>
+    <button [class.active]="activeTab() === 'ventas'" (click)="activeTab.set('ventas')"><svg class="material-icon"><use href="#payments"/></svg> Ventas / Pedidos</button>
+    <button [class.active]="activeTab() === 'usuarios'" (click)="activeTab.set('usuarios')"><svg class="material-icon"><use href="#group"/></svg> Usuarios</button>
+    <button [class.active]="activeTab() === 'solicitudes'" (click)="activeTab.set('solicitudes')"><svg class="material-icon"><use href="#assignment"/></svg> Solicitudes vendedor</button>
+    <button [class.active]="activeTab() === 'chat'" (click)="activeTab.set('chat')"><svg class="material-icon"><use href="#support_agent"/></svg> Soporte</button>
   </nav>
 
   @if (activeTab() === 'products') {
@@ -32,7 +32,7 @@
     @if (showModal()) {
       <div class="modal-overlay" (click)="closeModal()">
         <div class="modal-content" (click)="$event.stopPropagation()">
-          <button class="modal-close" (click)="closeModal()">✕</button>
+          <button class="modal-close" (click)="closeModal()"><svg class="material-icon"><use href="#close"/></svg></button>
           <h2>{{ isEditing() ? 'Editar' : 'Nuevo' }} Producto</h2>
           <form (ngSubmit)="saveProduct()" #formRef="ngForm">
             <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="productForm.nombre" name="nombre" required></div>
@@ -48,8 +48,8 @@
               @if (uploading()) { <span class="form-hint">Subiendo imágenes...</span> }
               @if (uploadError()) { <span class="form-hint error">{{ uploadError() }}</span> }
               <div class="image-list">
-                @for (imagen of productForm.imagenes || []; track $index) { <div class="image-item"><img [src]="imagen"><button type="button" class="remove-image" (click)="removeImage($index)">✕</button></div> }
-                @for (preview of previews(); track $index) { <div class="image-item"><img [src]="preview"><button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)">✕</button></div> }
+                @for (imagen of productForm.imagenes || []; track $index) { <div class="image-item"><img [src]="imagen"><button type="button" class="remove-image" (click)="removeImage($index)"><svg class="material-icon"><use href="#close"/></svg></button></div> }
+                @for (preview of previews(); track $index) { <div class="image-item"><img [src]="preview"><button type="button" class="remove-image" (click)="removeImage((productForm.imagenes || []).length + $index)"><svg class="material-icon"><use href="#close"/></svg></button></div> }
               </div>
             </div>
             <div class="form-actions"><button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button><button type="submit" class="btn-save" [disabled]="!formRef.form.valid || uploading()">Guardar</button></div>

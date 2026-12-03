@@ -10,7 +10,7 @@
   </div>
 
   <div class="categories-grid">
-    <div class="category-card"><h3>📦 Rastrear Pedido</h3><p>Consulta el estado de tus compras y pedidos.</p></div>
+    <div class="category-card"><h3><svg class="material-icon btn-icon"><use href="#inventory_2"/></svg> Rastrear Pedido</h3><p>Consulta el estado de tus compras y pedidos.</p></div>
     <div class="category-card"><h3>🔄 Devoluciones</h3><p>Información sobre devoluciones y soporte postventa.</p></div>
     <div class="category-card"><h3>💳 Métodos de Pago</h3><p>Opciones de pago disponibles y estado del pedido.</p></div>
     <div class="category-card"><h3>🏠 Entregas</h3><p>Seguimiento y coordinación de entrega.</p></div>
@@ -42,13 +42,13 @@
     <h3>¿Aún necesitas ayuda?</h3>
     <p>Nuestro equipo de soporte atiende por chat dentro de la plataforma</p>
     <div class="contact-options">
-      <button class="btn-primary" (click)="openChat()">💬 {{ chatOpen() ? 'Cerrar chat' : 'Chatear Ahora' }}</button>
+      <button class="btn-primary" (click)="openChat()"><svg class="material-icon btn-icon"><use href="#chat"/></svg> {{ chatOpen() ? 'Cerrar chat' : 'Chatear Ahora' }}</button>
     </div>
   </div>
 
   @if (chatOpen()) {
     <div class="support-chat">
-      <div class="chat-header"><span>💬 Soporte Huasteca</span><button type="button" (click)="openChat()" aria-label="Cerrar chat">✕</button></div>
+      <div class="chat-header"><span><svg class="material-icon btn-icon"><use href="#support_agent"/></svg> Soporte Huasteca</span><button type="button" (click)="openChat()" aria-label="Cerrar chat"><svg class="material-icon"><use href="#close"/></svg></button></div>
       <app-chat-panel></app-chat-panel>
     </div>
   }

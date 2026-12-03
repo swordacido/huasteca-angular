@@ -13,7 +13,7 @@
   gap: 24px;
   flex-wrap: wrap;
   padding: 32px;
-  border-radius: 18px;
+  border-radius: 6px;
   background: linear-gradient(135deg, #4a3826 0%, #241c15 100%);
   color: #fff;
   box-shadow: 0 12px 30px rgba(36, 28, 21, 0.18);
@@ -49,7 +49,7 @@
   gap: 16px;
   background: linear-gradient(135deg, #fffaf3, #fff);
   border: 1px solid rgba(212, 163, 115, 0.35);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 18px 20px;
   box-shadow: 0 10px 28px rgba(68, 63, 59, 0.08);
   position: relative;
@@ -139,7 +139,7 @@
   input, textarea {
     padding: 11px 13px;
     border: 1px solid rgba(68, 63, 59, 0.22);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--fondo);
     color: var(--cafe-oscuro);
     font-size: 0.95rem;
@@ -156,7 +156,7 @@
 
 .file-upload-area {
   border: 2px dashed var(--dorado);
-  border-radius: 12px;
+  border-radius: 4px;
   min-height: 150px;
   display: flex;
   align-items: center;
@@ -202,7 +202,7 @@
   color: #c0392b;
   background: rgba(192, 57, 43, 0.09);
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 0.85rem;
 }
 
@@ -231,7 +231,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--fondo);
 
   .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
@@ -255,7 +255,7 @@
 
 .order-card {
   border: 1px solid rgba(68, 63, 59, 0.12);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 16px;
   background: var(--fondo);
 
@@ -330,7 +330,7 @@
 .seller-app-card {
   border: 1px solid rgba(212,163,115,.35);
   border-left: 4px solid var(--dorado);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 16px;
   background: var(--fondo);
   .order-top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:6px; }

@@ -23,7 +23,7 @@
 
 .admin-nav {
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 5px;
   display: flex;
   gap: 5px;
@@ -34,7 +34,7 @@
     padding: 10px 25px;
     border: none;
     background: transparent;
-    border-radius: 6px;
+    border-radius: 4px;
     font-weight: 600;
     color: #666;
     cursor: pointer;
@@ -61,7 +61,7 @@
 .stat-card {
   background: white;
   padding: 25px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid #e0e0e0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 
@@ -99,7 +99,7 @@
   color: white;
   border: none;
   padding: 12px 25px;
-  border-radius: 25px;
+  border-radius: 6px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -119,7 +119,7 @@
 .product-card {
   background: white;
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
   transition: all 0.2s;
 
@@ -166,7 +166,7 @@
     button {
       flex: 1;
       padding: 8px;
-      border-radius: 20px;
+      border-radius: 6px;
       border: none;
       font-weight: 600;
       cursor: pointer;
@@ -198,7 +198,7 @@
   .ventas-table,
   .usuarios-table {
     background: white;
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     overflow-x: auto;
@@ -234,7 +234,7 @@
       color: #B12704;
     }
 
-    .badge, .role-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; }
+    .badge, .role-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; }
     .badge.completed, .role-badge.role-cliente { background: #dcfce7; color: #166534; }
     .role-badge.role-vendedor { background: #fef3c7; color: #92400e; }
     .role-badge.role-admin { background: #fee2e2; color: #991b1b; }
@@ -244,7 +244,7 @@
   text-align: center;
   padding: 60px 20px;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 2px dashed #ddd;
 
   h3 {
@@ -287,7 +287,7 @@
 // Modal content (popup)
 .modal-content {
   background: white;
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 30px;
   width: 90%;
   max-width: 500px;
@@ -355,7 +355,7 @@
     width: 100%;
     padding: 10px 12px;
     border: 2px solid #e0e0e0;
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: 0.95rem;
     transition: border-color 0.2s;
     box-sizing: border-box;
@@ -387,13 +387,13 @@
 .image-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .image-item { position: relative; width: 72px; height: 72px; img { width: 100%; height: 100%; object-fit: cover; } }
 .remove-image { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #c00; color: white; }
-.admin-categoria, .admin-fotos { position: absolute; top: 10px; padding: 4px 10px; border-radius: 16px; font-size: .7rem; color: white; background: rgba(35,47,62,.85); }
+.admin-categoria, .admin-fotos { position: absolute; top: 10px; padding: 4px 10px; border-radius: 6px; font-size: .7rem; color: white; background: rgba(35,47,62,.85); }
 .admin-categoria { left: 10px; }
 .admin-fotos { right: 10px; }
 
 // Form actions
 .form-actions { display: flex; gap: 12px; margin-top: 25px; justify-content: flex-end;
-  button { padding: 12px 24px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all .2s ease; }
+  button { padding: 12px 24px; border: none; border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all .2s ease; }
   .btn-cancel { background: #f0f2f2; color: #374151; border: 1px solid #d5d9d9; &:hover { background: #e3e6e6; } }
   .btn-save { background: linear-gradient(135deg, #FF9900, #f08804); color: #fff; min-width: 140px; box-shadow: 0 4px 12px rgba(255,153,0,.35); letter-spacing: .2px;
     &:hover:not(:disabled) { background: linear-gradient(135deg, #f08804, #e07b00); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,153,0,.45); }
@@ -570,7 +570,7 @@
 
 // Users panel redesign
 .users-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-.user-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 14px; }
+.user-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 14px; }
 .user-card.banned { border-color: #fecaca; background: #fffafa; }
 .user-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .user-ident { display: flex; gap: 12px; align-items: center; min-width: 0; }
@@ -581,14 +581,49 @@
 .field label { display: block; font-size: .78rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 6px; }
 .inline-row, .ban-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .ban-grid { grid-template-columns: 90px 1fr; }
-.user-card select, .user-card input { width: 100%; padding: 9px 10px; border: 1px solid #d5d9d9; border-radius: 8px; font: inherit; box-sizing: border-box; }
-.user-card .btn-edit, .user-card .btn-delete { padding: 8px 12px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.user-card select, .user-card input { width: 100%; padding: 9px 10px; border: 1px solid #d5d9d9; border-radius: 4px; font: inherit; box-sizing: border-box; }
+.user-card .btn-edit, .user-card .btn-delete { padding: 8px 12px; border: 0; border-radius: 4px; font-weight: 600; cursor: pointer; }
 .user-card .btn-edit { background: #f0f2f2; color: #232f3e; }
 .user-card .btn-delete { background: #fee2e2; color: #991b1b; }
 .user-card .danger-strong { background: #dc2626; color: #fff; }
 .user-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ban-reason { font-size: .85rem; color: #991b1b; background: #fee2e2; padding: 8px 10px; border-radius: 8px; }
+.ban-reason { font-size: .85rem; color: #991b1b; background: #fee2e2; padding: 8px 10px; border-radius: 4px; }
 .muted { color: #777; font-size: .85rem; }
-.badge.entregado { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
-.badge.cancelado { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+.badge.entregado { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 6px; font-size: .75rem; font-weight: 600; }
+.badge.cancelado { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-size: .75rem; font-weight: 600; }
 @media (max-width: 700px) { .users-cards { grid-template-columns: 1fr; } .user-card-head { flex-direction: column; } .user-badges { justify-content: flex-start; } .inline-row, .ban-grid { grid-template-columns: 1fr; } .user-ident strong, .user-ident .muted { max-width: 100%; } }
+
+:host-context([data-theme="dark"]) .admin-container { background: var(--fondo); }
+:host-context([data-theme="dark"]) .admin-header { border-bottom-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .admin-header h1,
+:host-context([data-theme="dark"]) .section-title h2,
+:host-context([data-theme="dark"]) .stat-card .stat-value,
+:host-context([data-theme="dark"]) table td { color: var(--cafe-oscuro); }
+:host-context([data-theme="dark"]) .admin-nav,
+:host-context([data-theme="dark"]) .stat-card,
+:host-context([data-theme="dark"]) .product-card,
+:host-context([data-theme="dark"]) .ventas-table,
+:host-context([data-theme="dark"]) .usuarios-table,
+:host-context([data-theme="dark"]) .modal-content,
+:host-context([data-theme="dark"]) .user-card,
+:host-context([data-theme="dark"]) .empty-state { background: var(--blanco); border-color: var(--borde-suave); color: var(--cafe-oscuro); }
+:host-context([data-theme="dark"]) .admin-nav button { color: var(--texto-suave); }
+:host-context([data-theme="dark"]) .admin-nav button:hover,
+:host-context([data-theme="dark"]) table th,
+:host-context([data-theme="dark"]) .ventas-panel-head { background: var(--superficie-suave); color: var(--cafe-oscuro); }
+:host-context([data-theme="dark"]) table td,
+:host-context([data-theme="dark"]) table th,
+:host-context([data-theme="dark"]) .user-card { border-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .user-card select,
+:host-context([data-theme="dark"]) .user-card input,
+:host-context([data-theme="dark"]) .form-group input,
+:host-context([data-theme="dark"]) .form-group textarea,
+:host-context([data-theme="dark"]) .form-group select { background: var(--superficie-suave); color: var(--cafe-oscuro); border-color: var(--borde-suave); }
+:host-context([data-theme="dark"]) .btn-edit,
+:host-context([data-theme="dark"]) .user-card .btn-edit,
+:host-context([data-theme="dark"]) .modal-close { background: var(--superficie-suave); color: var(--cafe-oscuro); }
+:host-context([data-theme="dark"]) .muted,
+:host-context([data-theme="dark"]) .stat-card .stat-label,
+:host-context([data-theme="dark"]) .field label { color: var(--texto-suave); }
+.admin-nav button, .chat-header span, .conv-head h3 { display: inline-flex; align-items: center; gap: 8px; }
+.admin-nav button .material-icon, .modal-close .material-icon, .remove-image .material-icon { width: 18px; height: 18px; }

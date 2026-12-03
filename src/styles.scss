@@ -13,15 +13,15 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --fondo: #1b1713;
-  --cafe-oscuro: #f5ead8;
-  --blanco: #2b241d;
-  --terracota: #e1904d;
-  --verde-envio: #4ade80;
-  --texto-suave: #d7c7af;
-  --superficie-suave: #33291f;
-  --borde-suave: #5a4836;
-  --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --fondo: #1f1812;
+  --cafe-oscuro: #efe0cc;
+  --blanco: #2a2119;
+  --terracota: #d98a52;
+  --verde-envio: #7bc67b;
+  --texto-suave: #c9b79e;
+  --superficie-suave: #352a20;
+  --borde-suave: #5a4634;
+  --sombra-tarjeta: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -42,14 +42,24 @@ html[data-theme='dark'] :is([class*='card'], [class*='container'], [class*='pane
 }
 
 html[data-theme='dark'] :is(.sidebar-header, .nav-sub) {
-  background-color: #2b241d;
+  background-color: #352a20;
 }
 
 html[data-theme='dark'] :is(input, textarea, select) {
-  background-color: #3a3026;
+  background-color: #352a20;
   color: var(--cafe-oscuro);
-  border-color: #5a4a38;
+  border-color: var(--borde-suave);
 }
+
+.material-icon, .nav-icon, .stat-icon img, .empty-icon img, .btn-icon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+  vertical-align: middle;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.btn-icon { margin-right: 6px; }
 
 .btn-carrito {
   background-color: var(--dorado);
@@ -57,7 +67,7 @@ html[data-theme='dark'] :is(input, textarea, select) {
   border: none;
   width: 100%;
   padding: 12px;
-  border-radius: 25px;
+  border-radius: 6px;
   font-weight: bold;
   cursor: pointer;
   margin-top: 10px;
@@ -72,7 +82,7 @@ html[data-theme='dark'] :is(input, textarea, select) {
   background: #E1904D;
   border: 1px solid #ccc;
   padding: 10px 20px;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   margin: 5px;
 }
@@ -106,3 +116,14 @@ html[data-theme='dark'] :is(input, textarea, select) {
     font-size: 16px;
   }
 }
+
+html[data-theme='dark'] .ventas-table,
+html[data-theme='dark'] .usuarios-table,
+html[data-theme='dark'] .products-grid .product-card,
+html[data-theme='dark'] .stat-card,
+html[data-theme='dark'] .modal-content,
+html[data-theme='dark'] .ventas-panel,
+html[data-theme='dark'] .user-card { background: var(--blanco) !important; color: var(--cafe-oscuro); border-color: var(--borde-suave) !important; }
+html[data-theme='dark'] .admin-container { background: var(--fondo) !important; }
+html[data-theme='dark'] .badge.entregado { background: rgba(123,198,123,.18); color: #bfe3bf; }
+html[data-theme='dark'] .badge.cancelado { background: rgba(217,138,82,.18); color: #f0c7a3; }
