@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api';
@@ -13,11 +13,12 @@ import { categoryOf, galleryImages, PRODUCT_CATEGORIES, Product } from '../../mo
   templateUrl: './productos.html',
   styleUrl: './productos.scss',
 })
-export class Productos implements OnInit {
+export class Productos implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private state = inject(AppStateService);
   favorites = inject(FavoritesService);
   router = inject(Router);
+  private refreshTimer?: number;
 
   productos = signal<Product[]>([]);
   loading = signal(true);
@@ -44,10 +45,12 @@ export class Productos implements OnInit {
 
   ngOnInit() {
     this.loadProducts();
+    this.refreshTimer = window.setInterval(() => this.loadProducts(true), 15000);
   }
+  ngOnDestroy() { if (this.refreshTimer) clearInterval(this.refreshTimer); }
 
-  loadProducts() {
-    this.loading.set(true);
+  loadProducts(silent = false) {
+    if (!silent) this.loading.set(true);
     this.api.getProducts({ limit: 60 }).subscribe({
       next: (response) => {
         this.productos.set(response.products || []);

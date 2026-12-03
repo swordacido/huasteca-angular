@@ -26,22 +26,41 @@
     </div>
 
     <div class="ventas-section">
-      <h2>Mis Ventas</h2>
-      <div class="ventas-stats">
-        <div class="stat-card"><h3>Total vendido</h3><p class="stat-value">${{ totalVendido() }}</p></div>
-        <div class="stat-card"><h3>Productos Vendidos</h3><p class="stat-value">{{ unidadesVendidas() }}</p></div>
-        <div class="stat-card"><h3>Registros</h3><p class="stat-value">{{ ventas().length }}</p></div>
+      <div class="section-header ventas-head">
+        <div>
+          <h2>Mis Ventas</h2>
+          <p class="ventas-sub">Resumen de tus ventas y pedidos recientes.</p>
+        </div>
+        <span class="ventas-pill">{{ ventas().length }} registros</span>
       </div>
-      <div class="ventas-list">
-        @for (venta of ventas(); track venta.id) {
-          <div class="venta-item">
-            <span class="fecha">{{ venta.fecha | date:'short' }}</span>
-            <span class="producto">{{ venta.producto_nombre }}</span>
-            <span class="cantidad">{{ venta.cantidad }} uds</span>
-            <span class="estado">{{ venta.status || 'PENDIENTE' }}</span>
-            <span class="total">${{ venta.total }}</span>
-          </div>
-        } @empty { <div class="no-products">No hay ventas registradas.</div> }
+
+      <div class="ventas-stats">
+        <div class="stat-card"><div class="stat-icon">$</div><div><h3>Total vendido</h3><p class="stat-value">${{ totalVendido() }}</p></div></div>
+        <div class="stat-card"><div class="stat-icon">📦</div><div><h3>Unidades vendidas</h3><p class="stat-value">{{ unidadesVendidas() }}</p></div></div>
+        <div class="stat-card"><div class="stat-icon">🧾</div><div><h3>Registros</h3><p class="stat-value">{{ ventas().length }}</p></div></div>
+      </div>
+
+      <div class="ventas-panel">
+        <div class="ventas-panel-head">
+          <span>Fecha</span><span>Producto</span><span>Cantidad</span><span>Estado</span><span class="right">Total</span>
+        </div>
+        <div class="ventas-list">
+          @for (venta of ventas(); track venta.id) {
+            <div class="venta-item">
+              <span class="fecha">{{ venta.fecha | date:'dd/MM/yyyy, h:mm a' }}</span>
+              <span class="producto">{{ venta.producto_nombre }}</span>
+              <span class="cantidad">{{ venta.cantidad }} uds</span>
+              <span><span class="estado-badge" [class]="(venta.status || 'PENDIENTE').toLowerCase()">{{ venta.status || 'PENDIENTE' }}</span></span>
+              <span class="total">${{ venta.total }}</span>
+            </div>
+          } @empty {
+            <div class="ventas-empty">
+              <div class="empty-icon">📊</div>
+              <h3>Sin ventas por ahora</h3>
+              <p>Cuando recibas pedidos, aparecerán aquí con su estado y total.</p>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </div>

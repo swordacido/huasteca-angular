@@ -567,3 +567,28 @@
   .user-actions { min-width:240px; input[type="text"]{width:100%; flex:unset;} }
 }
 @media (max-width: 560px){ .stats-grid{grid-template-columns:1fr} .admin-nav button{flex:1 1 100%;} }
+
+// Users panel redesign
+.users-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.user-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 14px; }
+.user-card.banned { border-color: #fecaca; background: #fffafa; }
+.user-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.user-ident { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#ff9900,#232f3e); color: #fff; display: grid; place-items: center; font-weight: 700; text-transform: uppercase; flex: 0 0 42px; }
+.user-ident strong, .user-ident .muted { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+.user-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.user-card-body { display: flex; flex-direction: column; gap: 12px; }
+.field label { display: block; font-size: .78rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 6px; }
+.inline-row, .ban-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ban-grid { grid-template-columns: 90px 1fr; }
+.user-card select, .user-card input { width: 100%; padding: 9px 10px; border: 1px solid #d5d9d9; border-radius: 8px; font: inherit; box-sizing: border-box; }
+.user-card .btn-edit, .user-card .btn-delete { padding: 8px 12px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.user-card .btn-edit { background: #f0f2f2; color: #232f3e; }
+.user-card .btn-delete { background: #fee2e2; color: #991b1b; }
+.user-card .danger-strong { background: #dc2626; color: #fff; }
+.user-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ban-reason { font-size: .85rem; color: #991b1b; background: #fee2e2; padding: 8px 10px; border-radius: 8px; }
+.muted { color: #777; font-size: .85rem; }
+.badge.entregado { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+.badge.cancelado { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+@media (max-width: 700px) { .users-cards { grid-template-columns: 1fr; } .user-card-head { flex-direction: column; } .user-badges { justify-content: flex-start; } .inline-row, .ban-grid { grid-template-columns: 1fr; } .user-ident strong, .user-ident .muted { max-width: 100%; } }

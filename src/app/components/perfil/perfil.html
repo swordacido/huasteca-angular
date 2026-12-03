@@ -15,7 +15,7 @@
     <div class="ubicacion-texto">
       <span>Entregar en</span>
       <strong>{{ usuario()?.ubicacion || 'Agrega tu ubicación para ver lugares cercanos' }}</strong>
-      <small>Selecciona tu dirección en el mapa, arrastra el pin o busca como en Google Maps.</small>
+      <small>Escribe tu dirección o zona de entrega.</small>
     </div>
     <button class="btn-ubicacion" (click)="openLocationPicker()">{{ usuario()?.ubicacion ? 'Cambiar ubicación' : 'Agregar ubicación' }}</button>
   </div>
@@ -31,13 +31,7 @@
         <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="editName"></div>
         <div class="form-group">
           <label>Ubicación / zona de entrega</label>
-          <input id="ubicacion-input" type="text" [(ngModel)]="editUbicacion" placeholder="Busca tu dirección">
-          <div class="map-hint">Busca, haz clic en el mapa o arrastra el pin para fijar tu ubicación de entrega.</div>
-          @if (mapsReady()) {
-            <div #mapEl class="map-picker" style="height:300px;margin-top:10px;border-radius:12px;overflow:hidden;background:#eee"></div>
-          } @else {
-            <div class="map-hint warn">Mapa no activado. Agrega <code>googleMapsKey</code> en <code>environment.ts</code> para usar Google Maps; por ahora puedes escribir la ubicación manualmente.</div>
-          }
+          <input id="ubicacion-input" type="text" [(ngModel)]="editUbicacion" placeholder="Escribe tu dirección">
         </div>
         <div class="form-group"><label>Foto de Perfil</label>
           <div class="file-upload-area" [class.dragover]="dragging()" (click)="fileInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">

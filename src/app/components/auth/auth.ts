@@ -27,8 +27,10 @@ export class Auth implements OnInit {
   twoFaCode = signal('');
   recoveryCode = signal('');
   useRecovery = signal(false);
+  firstVisit = signal(!localStorage.getItem('huasteca_seen'));
 
   ngOnInit() {
+    if (this.firstVisit()) this.mode.set('register');
     this.route.queryParams.subscribe(p => {
       if (p['reason'] === 'banned') this.error.set('Tu cuenta está baneada o deshabilitada. Contacta al administrador.');
     });
@@ -46,7 +48,8 @@ export class Auth implements OnInit {
 
   setMode(mode: 'login' | 'register') { this.mode.set(mode); this.error.set(''); this.info.set(''); }
   loginWithGoogle() { this.error.set(''); this.auth.loginWithGoogle(); }
-  navigateToInicio() { this.state.navigateTo('inicio'); }
+  private markSeen() { localStorage.setItem('huasteca_seen', '1'); this.firstVisit.set(false); }
+  navigateToInicio() { this.markSeen(); this.state.navigateTo('inicio'); }
   navigateToPerfil() { this.state.navigateTo('perfil'); }
   logout() { this.auth.logout(true); this.state.navigateTo('login'); }
   logoutAll() { this.auth.logoutAll(); this.state.navigateTo('login'); }
@@ -67,7 +70,7 @@ export class Auth implements OnInit {
       next: (res) => {
         this.loading.set(false);
         if (res.requires_2fa) { this.info.set('Tu cuenta tiene 2FA activo. Ingresa tu código para continuar.'); return; }
-        if (res.user) this.state.navigateTo('inicio');
+        if (res.user) { this.markSeen(); this.state.navigateTo('inicio'); }
       },
       error: (err) => {
         this.loading.set(false);
@@ -87,7 +90,7 @@ export class Auth implements OnInit {
     if (this.useRecovery() && !recovery) { this.error.set('Ingresa un código de recuperación.'); return; }
     this.loading.set(true); this.error.set('');
     this.auth.verify2FA(challenge, code, recovery).subscribe({
-      next: (res) => { this.loading.set(false); if (res.user) this.state.navigateTo('inicio'); },
+      next: (res) => { this.loading.set(false); if (res.user) { this.markSeen(); this.state.navigateTo('inicio'); } },
       error: (err) => { this.loading.set(false); this.error.set(err?.error?.error || 'Código 2FA inválido o expirado.'); }
     });
   }
@@ -98,7 +101,7 @@ export class Auth implements OnInit {
       next: (res) => {
         this.loading.set(false);
         if (res.requires_2fa) { this.info.set('Tu cuenta tiene 2FA activo. Ingresa tu código para continuar.'); return; }
-        if (res.user) this.state.navigateTo('inicio');
+        if (res.user) { this.markSeen(); this.state.navigateTo('inicio'); }
       },
       error: (err) => {
         this.loading.set(false);

@@ -1,8 +1,7 @@
-import { Component, ElementRef, ViewChild, inject, OnInit, signal, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
-import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
 import { AppStateService } from '../../services/app-state';
 import { Order, User } from '../../models/types';
@@ -14,7 +13,7 @@ import { Order, User } from '../../models/types';
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
-export class Perfil implements OnInit, AfterViewInit {
+export class Perfil implements OnInit {
   private api = inject(ApiService);
   auth = inject(AuthService);
   private state = inject(AppStateService);
@@ -34,11 +33,7 @@ export class Perfil implements OnInit, AfterViewInit {
   uploading = signal(false);
   uploadError = signal('');
   dragging = signal(false);
-  @ViewChild('mapEl') mapEl?: ElementRef<HTMLDivElement>;
-  map?: any; marker?: any; geocoder?: any; autocomplete?: any;
-  mapsReady = signal(false);
 
-  ngAfterViewInit() { this.loadGoogleMaps().then(()=> this.mapsReady.set(true)).catch(()=>{}); }
   ngOnInit() {
     const currentUser = this.auth.currentUser();
     if (currentUser) { this.usuario.set(currentUser as any); this.loadOrders(); this.loadSellerApps(); }
@@ -69,7 +64,6 @@ export class Perfil implements OnInit, AfterViewInit {
     this.editUbicacion = this.usuario()?.ubicacion || '';
     this.isEditing.set(true);
     this.uploadError.set('');
-    setTimeout(()=>this.initMap(), 150);
   }
   cancelEdit() { this.isEditing.set(false); this.clearSelectedImage(); }
   onFileSelected(event: Event) { const input = event.target as HTMLInputElement; const file = input.files?.[0]; if (file) this.useFile(file); input.value = ''; }
@@ -120,51 +114,5 @@ export class Perfil implements OnInit, AfterViewInit {
     });
   }
   canApplySeller() { const r = this.usuario()?.role; return r === 'CLIENTE'; }
-
-  private loadGoogleMaps(): Promise<void> {
-    if ((window as any).google?.maps) return Promise.resolve();
-    if ((window as any).__gmapsPromise) return (window as any).__gmapsPromise;
-    (window as any).__gmapsPromise = new Promise<void>((resolve, reject) => {
-      const key = (environment as any).googleMapsKey || (window as any).__GMAPS_KEY || '';
-      if (!key) { reject('no key'); return; }
-      const s = document.createElement('script');
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&language=es&region=MX`;
-      s.async = true; s.defer = true; s.onload = () => resolve(); s.onerror = reject; document.head.appendChild(s);
-    });
-    return (window as any).__gmapsPromise;
-  }
-  initMap() {
-    const g = (window as any).google; if (!g?.maps || !this.mapEl) return;
-    if (this.map) { setTimeout(() => g.maps.event.trigger(this.map, 'resize'), 50); return; }
-    const fallback = { lat: 19.4326, lng: -99.1332 };
-    this.map = new g.maps.Map(this.mapEl.nativeElement, { center: fallback, zoom: 12, mapTypeControl: false, streetViewControl: false, fullscreenControl: true });
-    this.marker = new g.maps.Marker({ map: this.map, position: fallback, draggable: true, animation: g.maps.Animation.DROP });
-    this.geocoder = new g.maps.Geocoder();
-    const input = document.getElementById('ubicacion-input') as HTMLInputElement;
-    if (input) {
-      this.autocomplete = new g.maps.places.Autocomplete(input, { fields: ['formatted_address','geometry','name'], componentRestrictions: { country: 'mx' } });
-      this.autocomplete.addListener('place_changed', () => {
-        const place = this.autocomplete.getPlace();
-        if (!place?.geometry?.location) return;
-        this.map.panTo(place.geometry.location); this.map.setZoom(16); this.marker.setPosition(place.geometry.location);
-        this.editUbicacion = place.formatted_address || place.name || this.editUbicacion;
-      });
-    }
-    this.map.addListener('click', (e: any) => { this.marker.setPosition(e.latLng); this.reverseGeocode(e.latLng); });
-    this.marker.addListener('dragend', (e: any) => this.reverseGeocode(e.latLng));
-    if (this.editUbicacion?.trim()) this.geocodeAddress(this.editUbicacion.trim());
-  }
-  geocodeAddress(address: string) {
-    const g = (window as any).google; if (!this.geocoder || !g) return;
-    this.geocoder.geocode({ address, componentRestrictions: { country: 'MX' } }, (res: any[]) => {
-      if (res?.[0]?.geometry?.location) { this.map.panTo(res[0].geometry.location); this.map.setZoom(15); this.marker.setPosition(res[0].geometry.location); }
-    });
-  }
-  reverseGeocode(latLng: any) {
-    const g = (window as any).google; if (!this.geocoder || !g) return;
-    this.geocoder.geocode({ location: latLng }, (res: any[]) => {
-      if (res?.[0]) this.editUbicacion = res[0].formatted_address;
-    });
-  }
-  openLocationPicker() { this.startEdit(); setTimeout(()=>this.initMap(), 100); }
+  openLocationPicker() { this.startEdit(); }
 }

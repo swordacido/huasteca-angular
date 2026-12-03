@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
@@ -14,9 +14,10 @@ import { categoryOf, galleryImages, PRODUCT_CATEGORIES } from '../../models/type
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
-export class Admin implements OnInit {
+export class Admin implements OnInit, OnDestroy {
   private api = inject(ApiService);
   auth = inject(AuthService);
+  private refreshTimer?: number;
 
   productos = signal<Product[]>([]);
   ventas = signal<Venta[]>([]);
@@ -43,17 +44,21 @@ export class Admin implements OnInit {
   galleryImages = galleryImages;
   productForm: ProductDTO = this.emptyForm();
 
-  ngOnInit() { this.loadData(); }
+  ngOnInit() {
+    this.loadData();
+    this.refreshTimer = window.setInterval(() => this.loadData(true), 15000);
+  }
+  ngOnDestroy() { if (this.refreshTimer) clearInterval(this.refreshTimer); }
 
   private emptyForm(): ProductDTO { return { nombre:'', descripcion:'', precio:0, stock:0, categoria:'Artesanías', imagen_url:'', imagenes:[] }; }
 
-  loadData() {
-    this.loading.set(true);
+  loadData(silent = false) {
+    if (!silent) this.loading.set(true);
     this.api.getProducts({ page: 1, limit: 100 }).subscribe({ next: (res) => { this.productos.set(res.products || []); this.loading.set(false); }, error: () => this.loading.set(false) });
     if (this.auth.currentUser()?.role === 'ADMIN') {
       this.api.getVentas({ page: 1, limit: 100 }).subscribe({ next: (res) => this.ventas.set(res.ventas || []), error: () => {} });
       this.api.getAdminOrders({ page: 1, limit: 100 }).subscribe({ next: (res) => this.orders.set(res.orders || []), error: () => {} });
-      this.api.getUsers({ page: 1, limit: 100 }).subscribe({ next: (res) => { this.usuarios.set(res.users || []); for (const u of res.users || []) this.rolePick[u.id]=u.role; }, error: () => {} });
+      this.api.getUsers({ page: 1, limit: 100 }).subscribe({ next: (res) => { this.usuarios.set(res.users || []); for (const u of res.users || []) if (!this.rolePick[u.id]) this.rolePick[u.id] = u.role; }, error: () => {} });
       this.api.getSellerApplications().subscribe({ next: (res) => this.sellerApps.set(res.applications || []), error: () => {} });
     }
   }

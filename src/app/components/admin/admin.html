@@ -95,36 +95,61 @@
       <div class="stat-card"><div class="stat-label">Total Usuarios</div><div class="stat-value">{{ usuarios().length }}</div></div>
       <div class="stat-card"><div class="stat-label">Administradores</div><div class="stat-value">{{ getUsuariosByRole('ADMIN') }}</div></div>
       <div class="stat-card"><div class="stat-label">Vendedores</div><div class="stat-value">{{ getUsuariosByRole('VENDEDOR') }}</div></div>
+      <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value">{{ getUsuariosByRole('CLIENTE') }}</div></div>
     </div>
-    <div class="usuarios-table"><table><thead><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+
+    <div class="users-cards">
       @for (u of usuarios(); track u.id) {
-        <tr>
-          <td>{{ u.email }}</td><td>{{ u.name }}</td>
-          <td>
+        <article class="user-card" [class.banned]="isBanned(u)">
+          <div class="user-card-head">
+            <div class="user-ident">
+              <div class="avatar">{{ (u.name || u.email).charAt(0) }}</div>
+              <div>
+                <strong>{{ u.name || 'Sin nombre' }}</strong>
+                <div class="muted">{{ u.email }}</div>
+              </div>
+            </div>
+            <div class="user-badges">
+              <span class="role-badge" [class]="'role-badge role-' + u.role.toLowerCase()">{{ u.role }}</span>
+              @if (isBanned(u)) { <span class="badge cancelado">{{ u.ban_type || 'BANEADO' }}</span> }
+              @else { <span class="badge entregado">ACTIVO</span> }
+            </div>
+          </div>
+
+          @if (isBanned(u) && u.ban_reason) { <div class="ban-reason"><b>Motivo:</b> {{ u.ban_reason }}</div> }
+
+          <div class="user-card-body">
+            <div class="field">
+              <label>Rol</label>
+              @if (canManageUser(u)) {
+                <div class="inline-row">
+                  <select [(ngModel)]="rolePick[u.id]">
+                    <option value="CLIENTE">CLIENTE</option><option value="VENDEDOR">VENDEDOR</option><option value="ADMIN">ADMIN</option>
+                  </select>
+                  <button class="btn-edit" (click)="saveRole(u)">Guardar rol</button>
+                </div>
+              } @else { <span class="muted">Protegido</span> }
+            </div>
+
             @if (canManageUser(u)) {
-              <select [(ngModel)]="rolePick[u.id]"><option value="CLIENTE">CLIENTE</option><option value="VENDEDOR">VENDEDOR</option><option value="ADMIN">ADMIN</option></select>
-              <button class="btn-edit" (click)="saveRole(u)">Guardar</button>
-            } @else { <span class="role-badge" [class]="'role-' + u.role.toLowerCase()">{{ u.role }}</span> }
-          </td>
-          <td>
-            @if (isBanned(u)) { <span class="badge cancelado">{{ u.ban_type || 'BANEADO' }}</span><div class="muted">{{ u.ban_reason }}</div> }
-            @else { <span class="badge entregado">ACTIVO</span> }
-          </td>
-          <td>
-            @if (canManageUser(u)) {
+              <div class="field">
+                <label>Sanción</label>
+                <div class="ban-grid">
+                  <input type="number" min="1" max="3650" [(ngModel)]="banDays[u.id]" placeholder="Días">
+                  <input type="text" [(ngModel)]="banReason[u.id]" placeholder="Motivo de baneo/expulsión">
+                </div>
+              </div>
               <div class="user-actions">
-                <input type="number" min="1" max="3650" [(ngModel)]="banDays[u.id]" placeholder="Días" style="width:70px">
-                <input type="text" [(ngModel)]="banReason[u.id]" placeholder="Motivo" style="width:140px">
                 <button class="btn-edit" (click)="banUser(u,'TEMPORAL')">Ban temporal</button>
                 <button class="btn-delete" (click)="banUser(u,'PERMANENTE')">Ban permanente</button>
                 @if (isBanned(u)) { <button class="btn-edit" (click)="unbanUser(u)">Desbanear</button> }
-                <button class="btn-delete" (click)="expelUser(u)">Expulsar</button>
+                <button class="btn-delete danger-strong" (click)="expelUser(u)">Expulsar</button>
               </div>
-            } @else { <span class="muted">Protegido</span> }
-          </td>
-        </tr>
-      } @empty { <tr><td colspan="5" style="text-align:center;padding:30px;">No hay usuarios registrados</td></tr> }
-    </tbody></table></div>
+            }
+          </div>
+        </article>
+      } @empty { <div class="empty-state"><h3>No hay usuarios registrados</h3></div> }
+    </div>
   }
 
   @if (activeTab() === 'solicitudes') {

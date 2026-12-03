@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
@@ -13,9 +13,10 @@ import { Product, Venta } from '../../models/types';
   templateUrl: './seller.html',
   styleUrl: './seller.scss',
 })
-export class Seller implements OnInit {
+export class Seller implements OnInit, OnDestroy {
   private api = inject(ApiService);
   auth = inject(AuthService);
+  private refreshTimer?: number;
 
   misProductos = signal<Product[]>([]);
   loading = signal(true);
@@ -30,13 +31,18 @@ export class Seller implements OnInit {
 
   productForm = { id: '', nombre: '', descripcion: '', precio: 0, stock: 0, imagen_url: '', categoria: 'Artesanías' };
 
-  ngOnInit() { this.loadMyProducts(); this.loadMySales(); }
+  ngOnInit() {
+    this.loadMyProducts();
+    this.loadMySales();
+    this.refreshTimer = window.setInterval(() => { this.loadMyProducts(true); this.loadMySales(); }, 15000);
+  }
+  ngOnDestroy() { if (this.refreshTimer) clearInterval(this.refreshTimer); }
 
-  loadMyProducts() {
-    this.loading.set(true);
+  loadMyProducts(silent = false) {
+    if (!silent) this.loading.set(true);
     this.api.getMyProducts({ page: 1, limit: 100 }).subscribe({
       next: (res) => { this.misProductos.set(res.products || []); this.loading.set(false); this.loadError.set(false); },
-      error: () => { this.loading.set(false); this.loadError.set(true); }
+      error: () => { this.loading.set(false); if (!silent) this.loadError.set(true); }
     });
   }
 

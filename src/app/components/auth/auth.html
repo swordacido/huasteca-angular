@@ -50,8 +50,8 @@
     } @else {
       <div class="auth-card">
         <div class="auth-head">
-          <h2>{{ mode() === 'login' ? 'Iniciar sesión' : 'Crear cuenta' }}</h2>
-          <p class="auth-subtitle">{{ mode() === 'login' ? 'Accede con tu correo y contraseña, o identifícate con Google.' : 'Registra tu cuenta para comprar, guardar ubicación y seguir tus pedidos.' }}</p>
+          <h2>{{ firstVisit() ? 'Identifícate' : (mode() === 'login' ? 'Iniciar sesión' : 'Crear cuenta') }}</h2>
+          <p class="auth-subtitle">{{ firstVisit() ? 'Es tu primera vez aquí. Crea tu cuenta o identifícate con Google para continuar.' : (mode() === 'login' ? 'Accede con tu correo y contraseña, o identifícate con Google.' : 'Registra tu cuenta para comprar, guardar ubicación y seguir tus pedidos.') }}</p>
         </div>
 
         <div class="mode-switch">
