@@ -80,4 +80,8 @@ export class Productos implements OnInit, OnDestroy {
     if (!product.precio_original || product.precio_original <= product.precio) return 0;
     return Math.round((1 - product.precio / product.precio_original) * 100);
   }
+
+  onImgError(event: Event) {
+    (event.target as HTMLImageElement).style.display = 'none';
+  }
 }

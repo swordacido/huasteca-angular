@@ -13,7 +13,7 @@
       <div class="cart-items">
         @for (item of getItems(); track item.product.id) {
           <div class="cart-item">
-            <div class="item-image" [style.background-image]="'url(' + (item.product.imagen_url || '') + ')'"></div>
+            <div class="item-image">@if (item.product.imagen_url) { <img [src]="item.product.imagen_url" [alt]="item.product.nombre" loading="lazy" decoding="async" (error)="onImgError($event)" /> }</div>
             <div class="item-details">
               <h3>{{ item.product.nombre }}</h3>
               <p class="descripcion">{{ item.product.descripcion }}</p>

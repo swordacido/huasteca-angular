@@ -134,4 +134,6 @@ export class Admin implements OnInit, OnDestroy {
     const comment = prompt(approve ? 'Comentario de aprobación (opcional):' : 'Motivo de rechazo:') || '';
     this.api.reviewSellerApplication(app.id, approve, comment).subscribe({ next: () => this.loadData(), error: (e) => alert(e?.error?.error || 'Error') });
   }
+
+  onImgError(event: Event) { (event.target as HTMLImageElement).style.display = 'none'; }
 }

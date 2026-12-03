@@ -271,4 +271,8 @@ export class ProductoDetalle implements OnInit {
     await this.copyLink();
     this.shareMessage.set('Enlace copiado. Ábrelo en TikTok o la app que quieras.');
   }
+
+  onImgError(event: Event) {
+    (event.target as HTMLImageElement).style.display = 'none';
+  }
 }

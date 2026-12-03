@@ -75,4 +75,6 @@ export class Carrito {
       this.state.navigateTo('perfil');
     }
   }
+
+  onImgError(event: Event) { (event.target as HTMLImageElement).style.display = 'none'; }
 }

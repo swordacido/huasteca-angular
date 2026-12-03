@@ -9,6 +9,26 @@ export class ApiService {
   private http = inject(HttpClient);
   private readonly API_URL = environment.apiUrl;
 
+  normalizeAssetUrl(path: string | null | undefined): string {
+    if (!path) return '';
+    if (path.startsWith('data:') || path.startsWith('blob:')) return path;
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      const idx = path.indexOf('/uploads/');
+      if (idx >= 0) return path.slice(idx);
+      return path;
+    }
+    return path.startsWith('/') ? path : `/${path}`;
+  }
+
+  private normalizeProduct<T extends { imagen_url?: string; imagenes?: string[] }>(p: T): T {
+    if (!p) return p;
+    return {
+      ...p,
+      imagen_url: this.normalizeAssetUrl(p.imagen_url),
+      imagenes: Array.isArray(p.imagenes) ? p.imagenes.map(i => this.normalizeAssetUrl(i)).filter(Boolean) : p.imagenes
+    };
+  }
+
   private params(obj: Record<string, string | number | boolean | undefined | null>): HttpParams {
     let p = new HttpParams();
     for (const [k, v] of Object.entries(obj)) {
@@ -18,15 +38,15 @@ export class ApiService {
   }
 
   getProducts(opts: { page?: number; limit?: number; search?: string; categoria?: string } = {}): Observable<{ products: Product[] } & Partial<Paginated<Product>>> {
-    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products`, { params: this.params(opts) });
+    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products`, { params: this.params(opts) }).pipe(map(r => ({ ...r, products: (r.products||[]).map(p => this.normalizeProduct(p)) })));
   }
 
   getMyProducts(opts: { page?: number; limit?: number } = {}): Observable<{ products: Product[] } & Partial<Paginated<Product>>> {
-    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products/mine`, { params: this.params(opts) });
+    return this.http.get<{ products: Product[] } & Partial<Paginated<Product>>>(`${this.API_URL}/products/mine`, { params: this.params(opts) }).pipe(map(r => ({ ...r, products: (r.products||[]).map(p => this.normalizeProduct(p)) })));
   }
 
   getProduct(id: string): Observable<ProductDetailResponse> {
-    return this.http.get<ProductDetailResponse>(`${this.API_URL}/products/${id}`);
+    return this.http.get<ProductDetailResponse>(`${this.API_URL}/products/${id}`).pipe(map(r => ({ ...r, product: this.normalizeProduct(r.product), vendedor: r.vendedor ? { ...r.vendedor, picture_url: this.normalizeAssetUrl(r.vendedor.picture_url) } : r.vendedor })));
   }
 
   getProductReviews(id: string, opts: { page?: number; limit?: number } = {}): Observable<ReviewsResponse> {
@@ -42,7 +62,7 @@ export class ApiService {
   }
 
   createProduct(product: ProductDTO): Observable<{ product: Product }> {
-    return this.http.post<{ product: Product }>(`${this.API_URL}/products`, product);
+    return this.http.post<{ product: Product }>(`${this.API_URL}/products`, product).pipe(map(r => ({ ...r, product: this.normalizeProduct(r.product) })));
   }
 
   updateProduct(id: string, product: Partial<ProductDTO>): Observable<{ message: string }> {
@@ -56,30 +76,30 @@ export class ApiService {
   uploadImage(file: File): Observable<{ url: string }> {
     const formData = new FormData();
     formData.append('image', file);
-    return this.http.post<{ url: string }>(`${this.API_URL}/products/upload`, formData);
+    return this.http.post<{ url: string }>(`${this.API_URL}/products/upload`, formData).pipe(map(r => ({ ...r, url: this.normalizeAssetUrl(r.url) })));
   }
 
   uploadImages(files: File[]): Observable<{ urls: string[] }> {
     const uploads = files.map(file => {
       const formData = new FormData();
       formData.append('image', file);
-      return this.http.post<{ url: string }>(`${this.API_URL}/products/upload`, formData);
+      return this.http.post<{ url: string }>(`${this.API_URL}/products/upload`, formData).pipe(map(r => ({ ...r, url: this.normalizeAssetUrl(r.url) })));
     });
-    return forkJoin(uploads).pipe(map(responses => ({ urls: responses.map(r => r.url) })));
+    return forkJoin(uploads).pipe(map(responses => ({ urls: responses.map(r => this.normalizeAssetUrl(r.url)) })));
   }
 
   getPerfil(): Observable<User> {
-    return this.http.get<{ user: User }>(`${this.API_URL}/me`).pipe(map(r => r.user));
+    return this.http.get<{ user: User }>(`${this.API_URL}/me`).pipe(map(r => ({ ...r.user, picture_url: this.normalizeAssetUrl(r.user.picture_url) })));
   }
 
   uploadProfileImage(file: File): Observable<{ url: string; message: string }> {
     const formData = new FormData();
     formData.append('image', file);
-    return this.http.post<{ url: string; message: string }>(`${this.API_URL}/me/upload`, formData);
+    return this.http.post<{ url: string; message: string }>(`${this.API_URL}/me/upload`, formData).pipe(map(r => ({ ...r, url: this.normalizeAssetUrl(r.url) })));
   }
 
   updateProfile(data: { name: string; picture_url: string; ubicacion: string }): Observable<{ user: User }> {
-    return this.http.put<{ user: User }>(`${this.API_URL}/me`, data);
+    return this.http.put<{ user: User }>(`${this.API_URL}/me`, data).pipe(map(r => ({ ...r, user: { ...r.user, picture_url: this.normalizeAssetUrl(r.user.picture_url) } })));
   }
 
   createVenta(productoId: string, cantidad: number): Observable<{ message: string; venta: Venta; order?: Order }> {
@@ -115,7 +135,7 @@ export class ApiService {
   }
 
   getUsers(opts: { page?: number; limit?: number } = {}): Observable<{ users: User[] } & Partial<Paginated<User>>> {
-    return this.http.get<{ users: User[] } & Partial<Paginated<User>>>(`${this.API_URL}/admin/users`, { params: this.params(opts) });
+    return this.http.get<{ users: User[] } & Partial<Paginated<User>>>(`${this.API_URL}/admin/users`, { params: this.params(opts) }).pipe(map(r => ({ ...r, users: (r.users||[]).map(u => ({...u, picture_url: this.normalizeAssetUrl(u.picture_url)})) })));
   }
 
   updateUserRole(id: string, role: string): Observable<any> {

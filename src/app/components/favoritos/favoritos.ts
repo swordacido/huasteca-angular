@@ -64,4 +64,6 @@ export class Favoritos implements OnInit {
       return next;
     });
   }
+
+  onImgError(event: Event) { (event.target as HTMLImageElement).style.display = 'none'; }
 }

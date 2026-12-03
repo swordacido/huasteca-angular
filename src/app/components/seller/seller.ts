@@ -73,4 +73,6 @@ export class Seller implements OnInit, OnDestroy {
   closeModal() { this.showModal.set(false); }
   totalVendido() { return this.ventas().reduce((a, v) => a + v.total, 0); }
   unidadesVendidas() { return this.ventas().reduce((a, v) => a + v.cantidad, 0); }
+
+  onImgError(event: Event) { (event.target as HTMLImageElement).style.display = 'none'; }
 }

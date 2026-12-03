@@ -12,7 +12,7 @@
       <div class="productos-grid">
         @for (product of misProductos(); track product.id) {
           <div class="producto-card">
-            <div class="producto-img" [style.background-image]="'url(' + (product.imagen_url || '') + ')'"></div>
+            <div class="producto-img">@if (product.imagen_url) { <img [src]="product.imagen_url" [alt]="product.nombre" loading="lazy" decoding="async" (error)="onImgError($event)" /> }</div>
             <div class="producto-info">
               <h3>{{ product.nombre }}</h3><p class="desc">{{ product.descripcion }}</p>
               @if (product.categoria) { <div class="categoria">{{ product.categoria }}</div> }

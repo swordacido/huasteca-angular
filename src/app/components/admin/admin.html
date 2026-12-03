@@ -19,7 +19,10 @@
     <div class="products-grid">
       @for (product of productos(); track product.id) {
         <div class="product-card">
-          <div class="product-image" [style.background-image]="'url(' + (galleryImages(product)[0] || '') + ')'">
+          <div class="product-image">
+            @if (galleryImages(product)[0]) {
+              <img [src]="galleryImages(product)[0]" [alt]="product.nombre" loading="lazy" decoding="async" (error)="onImgError($event)" />
+            }
             <span class="admin-categoria">{{ categoryOf(product) }}</span>
             @if (galleryImages(product).length > 1) { <span class="admin-fotos">{{ galleryImages(product).length }} fotos</span> }
           </div>

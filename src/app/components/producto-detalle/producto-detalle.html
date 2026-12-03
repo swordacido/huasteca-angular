@@ -26,16 +26,21 @@
 
     <section class="detalle-main">
       <div class="galeria">
-        <div class="imagen-principal" [style.background-image]="'url(' + selectedImage() + ')'"></div>
+        <div class="imagen-principal">
+          @if (selectedImage()) {
+            <img class="detalle-img" [src]="selectedImage()" [alt]="product.nombre" loading="eager" decoding="async" (error)="onImgError($event)" />
+          }
+        </div>
         @if (images().length > 1) {
           <div class="miniaturas">
             @for (img of images(); track img) {
               <button
                 class="miniatura"
                 [class.active]="selectedImage() === img"
-                [style.background-image]="'url(' + img + ')'"
                 (click)="selectImage(img)"
-              ></button>
+              >
+                <img [src]="img" [alt]="product.nombre" loading="lazy" decoding="async" (error)="onImgError($event)" />
+              </button>
             }
           </div>
         }
@@ -226,7 +231,11 @@
         <div class="grid-similares">
           @for (item of similar(); track item.id) {
             <article class="tarjeta-similar" (click)="openProduct(item)">
-              <div class="foto-similar" [style.background-image]="'url(' + (galleryImages(item)[0] || '') + ')'"></div>
+              <div class="foto-similar">
+                @if (galleryImages(item)[0]) {
+                  <img [src]="galleryImages(item)[0]" [alt]="item.nombre" loading="lazy" decoding="async" (error)="onImgError($event)" />
+                }
+              </div>
               <div class="info-similar">
                 <strong>{{ item.nombre }}</strong>
                 <span>${{ item.precio }}</span>
