@@ -128,13 +128,8 @@
     transform: translateY(-2px);
   }
 
-  .product-image {
-    height: 180px;
-    background-size: cover;
-    background-position: center;
-    background-color: #f0f0f0;
-    position: relative;
-  }
+  .product-image { height: 180px; background: linear-gradient(135deg,#e8dcc8,#d7c3a7); position: relative; overflow:hidden; }
+  .product-image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 
   .product-info {
     padding: 15px;

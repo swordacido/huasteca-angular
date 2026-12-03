@@ -60,11 +60,11 @@
 
 .foto {
   height: 200px;
-  background-color: var(--superficie-suave);
-  background-size: cover;
-  background-position: center;
+  background: linear-gradient(135deg,#e8dcc8,#d7c3a7);
   position: relative;
+  overflow:hidden;
 }
+.foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 
 .btn-quitar {
   position: absolute;

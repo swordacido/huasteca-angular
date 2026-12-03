@@ -80,15 +80,8 @@
 
 .galeria { min-width: 0; }
 
-.imagen-principal {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  background-size: cover;
-  background-position: center;
-  background-color: #efe6d6;
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-}
+.imagen-principal { width: 100%; aspect-ratio: 1 / 1; background: linear-gradient(135deg,#efe4d1,#dcc8a8); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); position:relative; overflow:hidden; }
+.detalle-img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:var(--blanco,#fff); }
 
 .miniaturas {
   display: flex;
@@ -97,19 +90,10 @@
   margin-top: 14px;
 }
 
-.miniatura {
-  width: 68px;
-  height: 68px;
-  background-size: cover;
-  background-position: center;
-  border: 2px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s;
-
-  &:hover { transform: translateY(-2px); }
-  &.active { border-color: var(--terracota); }
-}
+.miniatura { width: 68px; height: 68px; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; padding:0; overflow:hidden; position:relative; background:#efe4d1; }
+.miniatura img { width:100%; height:100%; object-fit:cover; display:block; }
+.miniatura:hover { transform: translateY(-2px); }
+.miniatura.active { border-color: var(--terracota); }
 
 .info-compra {
   min-width: 0;
@@ -497,7 +481,8 @@
   &:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12); }
 }
 
-.foto-similar { height: 150px; background-size: cover; background-position: center; }
+.foto-similar { height: 150px; background: linear-gradient(135deg,#efe4d1,#dcc8a8); position:relative; overflow:hidden; }
+.foto-similar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 .info-similar { padding: 12px; display: grid; gap: 4px; }
 .info-similar strong { font-size: 0.9rem; line-height: 1.3; }
 .info-similar span { color: var(--terracota); font-weight: 800; }
